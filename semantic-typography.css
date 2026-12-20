@@ -1,0 +1,145 @@
+html:lang(zh-CN) {
+  line-break: strict;
+}
+
+.semantic-heading {
+  word-break: normal;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.semantic-unit {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
+  /* A unit fits as a block and may wrap internally when it exceeds the entire line. */
+  overflow-wrap: normal;
+}
+
+.semantic-list-item {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.semantic-line {
+  display: block;
+}
+
+.semantic-body {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.nav-shell nav a {
+  white-space: nowrap;
+}
+
+.check-intro {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.check-intro .semantic-heading {
+  font-size: clamp(24px, 5vw, 86px);
+  font-size: min(86px, calc(100cqi / 6.2));
+}
+
+.check-intro .semantic-line > .semantic-unit { white-space: nowrap; }
+
+@container (max-width: 330px) {
+  .check-intro .semantic-heading { font-size: min(64px, calc(100cqi / 5.2)); }
+  .check-intro .semantic-line--responsive > .semantic-unit { display: block; }
+}
+
+@media (max-width: 480px) {
+  .check-intro .semantic-heading { font-size: min(64px, calc(100cqi / 5.2)); }
+  .check-intro .semantic-line--responsive > .semantic-unit { display: block; }
+}
+
+@media (max-width: 760px) {
+  .about-section h2.semantic-heading { grid-column: 1 / -1; font-size: clamp(33px, 8.5vw, 56px); }
+  .learning-path h2.semantic-heading { font-size: min(56px, calc((100vw - 48px) / 7)); }
+  .basics-hero h1.semantic-heading { font-size: min(74px, calc((100vw - 48px) / 5.2)); }
+  .whole-section .semantic-heading,
+  .spelling-rules-head h2.semantic-heading { font-size: min(68px, calc((100vw - 48px) / 6.1)); }
+  .topics-head h2.semantic-heading { font-size: min(62px, calc((100vw - 48px) / 6.1)); }
+  .correction-flow h2.semantic-heading { font-size: min(58px, calc((100vw - 48px) / 5.2)); }
+  .articulation-copy h2.semantic-heading,
+  .section-heading h2.semantic-heading,
+  .library-cta h2.semantic-heading { font-size: min(58px, calc((100vw - 48px) / 6.2)); }
+}
+
+@media (max-width: 374px) {
+  .practice-topic-head h1.semantic-heading { font-size: min(58px, calc((100vw - 48px) / 4.9)); }
+}
+
+.nasal-hero .sound-contrast {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nasal-hero .sound-contrast article {
+  container-type: inline-size;
+}
+
+.nasal-hero .sound-contrast strong {
+  font-size: min(124px, calc((100cqi - 60px) / 1.75));
+}
+
+@media (max-width: 680px) {
+  .nasal-hero .sound-contrast { grid-template-columns: minmax(0, 1fr); }
+  .nasal-hero .sound-contrast article { padding-inline: clamp(14px, 5vw, 30px); }
+  .test-head h2.semantic-heading { font-size: min(58px, calc((100vw - 48px) / 6.2)); }
+}
+
+.about-meta .about-meta-narrow { display: none; }
+
+@media (max-width: 760px) {
+  .about-section .about-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+  }
+
+  .about-meta .about-meta-wide { display: none; }
+  .about-meta .about-meta-narrow {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    text-align: start;
+    font-size: 0.8125rem;
+    line-height: 1.42;
+  }
+  .about-meta .about-meta-narrow:last-child {
+    justify-items: end;
+    text-align: end;
+  }
+
+  .about-section .about-copy {
+    grid-column: 1 / -1;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+}
+
+@media (max-width: 760px) {
+  .reading h3 { flex-wrap: wrap; row-gap: 2px; }
+  .reading h3 b { white-space: nowrap; }
+  .home-hero .hero-title > h1 { flex: 0 0 100%; }
+  .home-hero .hero-title > .hero-stroke-word {
+    flex-basis: calc(100% + .32em);
+    max-inline-size: calc(100% + .16em + var(--edge));
+  }
+  .method-steps h3 {
+    font-size: clamp(1.125rem, 5.1vw, 1.375rem);
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 760px) {
+  .mobile-phrase,
+  .mobile-text-unit { white-space: nowrap; }
+}

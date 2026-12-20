@@ -2,8 +2,17 @@ const launchScreen=document.querySelector('#launch-screen');
 if(launchScreen){
   const fromSite=new URLSearchParams(location.search).get('from')==='site';
   const forceHomeTop=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
-  forceHomeTop();
-  if(fromSite){launchScreen.classList.add('is-finishing','is-finished');launchScreen.hidden=true;document.documentElement.classList.remove('launching');history.replaceState(null,'',location.pathname);forceHomeTop()}
+  if(!fromSite || !location.hash) forceHomeTop();
+  if(fromSite){
+    launchScreen.classList.add('is-finishing','is-finished');
+    launchScreen.hidden=true;
+    document.documentElement.classList.remove('launching');
+    history.replaceState(null,'',location.pathname+location.hash);
+    const destination = document.getElementById(location.hash.slice(1));
+    if (destination) {
+      document.fonts.ready.then(() => destination.scrollIntoView({block:'start', behavior:'instant'}));
+    }
+  }
   else{window.setTimeout(()=>{forceHomeTop();launchScreen.classList.add('is-finishing')},5750);window.setTimeout(()=>{forceHomeTop();launchScreen.classList.add('is-finished');document.documentElement.classList.remove('launching');forceHomeTop()},6800)}
 }
 
@@ -24,7 +33,7 @@ if(homeHero&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 
 const heroWord=document.querySelector('.hero-title h1');
 if(heroWord&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const label=heroWord.textContent.trim();
+  const label=heroWord.innerHTML;
   heroWord.classList.add('hero-stroke-word');
   heroWord.innerHTML=`<span class="hero-word-fill">${label}</span><span class="hero-word-layer hero-word-outline" aria-hidden="true">${label}</span>`;
   const filterSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');

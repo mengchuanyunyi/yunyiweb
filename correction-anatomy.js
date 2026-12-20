@@ -8,4 +8,31 @@ Object.values(anatomyImages).forEach(src=>{const preload=new Image();preload.src
 const anatomyTargets=qa('.anatomy-list [data-part],.anatomy-hotspots [data-part]');
 const setAnatomyPart=part=>{if(!anatomyImage||!anatomyImages[part])return;anatomyImage.src=anatomyImages[part];anatomyImage.alt=`普通话发音部位：${anatomyLabels[part]}`;anatomyTargets.forEach(item=>item.classList.toggle('active',item.dataset.part===part))};
 const clearAnatomyPart=()=>{if(!anatomyImage)return;anatomyImage.src=anatomyDefault;anatomyImage.alt='普通话发音相关口腔与鼻腔剖面图';anatomyTargets.forEach(item=>item.classList.remove('active'))};
-anatomyTargets.forEach(target=>{target.addEventListener('mouseenter',()=>setAnatomyPart(target.dataset.part));target.addEventListener('mouseleave',clearAnatomyPart);target.addEventListener('focus',()=>setAnatomyPart(target.dataset.part));target.addEventListener('blur',clearAnatomyPart)});
+const anatomyButtons = qa('.anatomy-list button');
+let selectedAnatomyPart = anatomyButtons[0]?.dataset.part;
+
+function restoreAnatomySelection() {
+  if (selectedAnatomyPart) setAnatomyPart(selectedAnatomyPart);
+  else clearAnatomyPart();
+}
+
+function updateAnatomyButtons() {
+  for (const button of anatomyButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.part === selectedAnatomyPart));
+  }
+}
+
+for (const target of anatomyTargets) {
+  target.addEventListener('mouseenter', () => setAnatomyPart(target.dataset.part));
+  target.addEventListener('mouseleave', restoreAnatomySelection);
+  target.addEventListener('focus', () => setAnatomyPart(target.dataset.part));
+  target.addEventListener('blur', restoreAnatomySelection);
+  target.addEventListener('click', () => {
+    selectedAnatomyPart = target.dataset.part;
+    updateAnatomyButtons();
+    restoreAnatomySelection();
+  });
+}
+
+updateAnatomyButtons();
+restoreAnatomySelection();

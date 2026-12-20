@@ -83,14 +83,25 @@ function inferPracticeGroups(pinyin){
 characterMap.forEach(item=>inferPracticeGroups(item.pinyin).forEach(group=>{if(!item.groups.includes(group))item.groups.push(group)}));
 const orderedCharacters=[...characterMap.values()];
 const groupLabels={an:'前鼻音 · an',ang:'后鼻音 · ang',en:'前鼻音 · en',eng:'后鼻音 · eng',in:'前鼻音 · in',ing:'后鼻音 · ing',ong:'后鼻音 · ong',z:'平舌音 · z',c:'平舌音 · c',s:'平舌音 · s',zh:'翘舌音 · zh',ch:'翘舌音 · ch',sh:'翘舌音 · sh',n:'鼻音 · n',l:'边音 · l',f:'声母 · f',h:'声母 · h',j:'声母 · j',q:'声母 · q',x:'声母 · x',uo:'韵母 · uo',ou:'韵母 · ou',iu:'韵母 · iu',ie:'韵母 · ie','üe':'韵母 · üe'};
+const practiceFocusLabels={an:'前鼻音点 an',en:'前鼻音点 en',in:'前鼻音点 in',ang:'后鼻音点 ang',eng:'后鼻音点 eng',ing:'后鼻音点 ing',ong:'后鼻音点 ong',z:'平舌声母 z',c:'平舌声母 c',s:'平舌声母 s',zh:'翘舌声母 zh',ch:'翘舌声母 ch',sh:'翘舌声母 sh',n:'鼻音声母 n',l:'边音声母 l',f:'唇齿声母 f',h:'舌根声母 h',j:'舌面声母 j',q:'舌面声母 q',x:'舌面声母 x',uo:'韵母 uo',ou:'韵母 ou',iu:'韵母 iu',ie:'韵母 ie','üe':'韵母 üe'};
 document.querySelector('[data-character-count]')?.replaceChildren(String(orderedCharacters.length));
 const characterGrid=document.querySelector('.hanzi-grid');
 function renderCharacters(items){
   if(!characterGrid)return;
   characterGrid.innerHTML=items.map(({groups,character,pinyin,words})=>{
     const category=groups.slice(0,2).map(group=>groupLabels[group]||group).join(' / ');
-    const wordItems=words.map(word=>`<span class="word-example">${word}</span>`).join('');
-    return `<article class="hanzi" data-groups="${groups.join(' ')}" tabindex="0" role="button" aria-expanded="false" aria-label="${character}，${pinyin}，${category}"><div class="hanzi-core"><small>${pinyin}<i>${category}</i></small><strong>${character}</strong></div><div class="word-panel" aria-label="${character}的常用组词"><span class="word-label">组词</span>${wordItems}</div></article>`;
+    const pronunciations = pinyin.split(/\s*[/／]\s*/).filter(Boolean);
+    const readingLines = pronunciations.map(reading => `<span lang="zh-Latn">${reading}</span>`).join('');
+    const wordItems = words.map(word => `<span class="word-example">${word}</span>`).join('');
+    return `<article class="hanzi" data-groups="${groups.join(' ')}" tabindex="0" role="button" aria-expanded="false" aria-label="${character}，${pronunciations.join('，')}，${category}">
+      <div class="hanzi-core">
+        <div class="hanzi-reading-group">
+          <div class="hanzi-reading"><span class="hanzi-pinyin">${readingLines}</span><span class="hanzi-focus">${practiceFocusLabels[groups[0]]||category}</span></div>
+          <strong class="hanzi-character">${character}</strong>
+        </div>
+        <div class="word-slot"><div class="word-panel" aria-label="${character}的常用组词"><span class="word-label">本组词</span>${wordItems}</div></div>
+      </div>
+    </article>`;
   }).join('');
 }
 renderCharacters(orderedCharacters);

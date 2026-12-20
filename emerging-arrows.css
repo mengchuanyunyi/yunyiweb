@@ -1,12 +1,199 @@
-.emerging-arrow-host{position:relative;overflow:hidden}
-.emerging-guide{position:absolute;right:-12px;bottom:-24px;width:150px;height:112px;color:#E87950;opacity:0;pointer-events:none}
-.emerging-guide svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.emerging-guide path{stroke-dasharray:none;stroke-dashoffset:0}
-.emerging-arrow-host:hover>.emerging-guide,.emerging-arrow-host:focus-visible>.emerging-guide,.entry-row:hover .emerging-guide,.entry-row:focus-within .emerging-guide{opacity:1;animation:emerging-arrow-enter .62s cubic-bezier(.16,.76,.18,1) both}
-.emerging-arrow-host:hover>.emerging-guide path,.emerging-arrow-host:focus-visible>.emerging-guide path,.entry-row:hover .emerging-guide path,.entry-row:focus-within .emerging-guide path{animation:none}
-.topic-card .emerging-guide{right:18px;bottom:-18px;width:172px;height:128px}
-.topic-card:hover .topic-enter,.topic-card:focus-visible .topic-enter{opacity:0}
-.topic-enter{transition:opacity .14s ease}
-.entry-direction .emerging-guide{right:-8px;bottom:-22px}
-@keyframes emerging-arrow-enter{from{opacity:1;transform:translate(-78px,84px)}to{opacity:1;transform:translate(0,0)}}
-@media(prefers-reduced-motion:reduce){.emerging-guide path{animation:none!important;stroke-dashoffset:0}.emerging-arrow-host:hover>.emerging-guide,.emerging-arrow-host:focus-visible>.emerging-guide,.entry-row:hover .emerging-guide,.entry-row:focus-within .emerging-guide{opacity:1}}
+.motion-arrow {
+  position: relative;
+  overflow: hidden;
+  --arrow-rest-inset: 28px;
+}
+
+.motion-arrow-rest,
+.motion-arrow-guide {
+  position: absolute;
+  pointer-events: none;
+}
+
+.motion-arrow > .motion-arrow-rest {
+  right: var(--arrow-rest-inset);
+  bottom: 24px;
+  width: 30px;
+  height: 30px;
+  color: #2429B5;
+}
+
+.motion-arrow-rest svg,
+.motion-arrow-guide svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motion-arrow-rest svg {
+  stroke: var(--motion-rest-stroke, #2429B5);
+  stroke-width: 1.35;
+}
+
+.motion-arrow > .motion-arrow-guide {
+  z-index: 0;
+  color: #E87950;
+  opacity: 0;
+}
+
+.motion-arrow-guide svg {
+  stroke: #E87950;
+}
+
+.motion-arrow-guide path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2.5px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.motion-arrow:is(:hover, :focus-within) > .motion-arrow-rest {
+  opacity: 0;
+}
+
+.motion-arrow:is(:hover, :focus-within) > .motion-arrow-guide {
+  opacity: 1;
+}
+
+.motion-arrow:is(:hover, :focus-within) .motion-arrow-guide path:first-child {
+  animation: motion-arrow-draw 340ms cubic-bezier(.34,.45,.46,1) both;
+}
+
+.motion-arrow:is(:hover, :focus-within) .motion-arrow-guide path:not(:first-child) {
+  animation: motion-arrow-draw 150ms ease-out 280ms both;
+}
+
+@keyframes motion-arrow-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.motion-arrow-card > .motion-arrow-guide {
+  right: 6%;
+  bottom: -24px;
+  width: min(42%, 265px);
+  aspect-ratio: 280 / 220;
+}
+
+.motion-arrow-row > .motion-arrow-rest {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.motion-arrow-row > .motion-arrow-guide {
+  /* The tip stops two thirds of the way up from the clipping edge. */
+  right: 14px;
+  top: 33.333%;
+  height: 100%;
+  aspect-ratio: 150 / 132;
+}
+
+.motion-arrow-row > :is(strong, small, a, div, span:not([aria-hidden])) {
+  position: relative;
+  z-index: 1;
+}
+
+.index-links a.motion-arrow:hover strong,
+.index-links a.motion-arrow:focus-visible strong {
+  padding-left: 0;
+}
+
+.topic-card.motion-arrow .topic-enter {
+  position: absolute;
+  right: 70px;
+  bottom: 29px;
+}
+
+.topic-card.motion-arrow:is(:hover, :focus-visible) .topic-enter {
+  opacity: 0;
+}
+
+.practice-option > .motion-arrow-rest,
+.practice-mode-picker nav > a > .motion-arrow-rest,
+.practice-empty > .motion-arrow-rest {
+  --motion-rest-stroke: #fff;
+  padding: 0;
+  background: transparent;
+}
+
+.practice-option.active > .motion-arrow-rest {
+  --motion-rest-stroke: #2429B5;
+}
+
+.entry-row.motion-arrow > a {
+  padding-right: 76px;
+}
+
+.motion-arrow-hero {
+  overflow: visible;
+}
+
+.motion-arrow-hero > .motion-arrow-rest {
+  right: 9px;
+  bottom: 9px;
+}
+
+.motion-arrow-hero > .motion-arrow-guide {
+  right: -88px;
+  bottom: -52px;
+  width: 150px;
+  height: 100px;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .motion-arrow {
+    --arrow-rest-inset: 20px;
+  }
+
+  .motion-arrow-row > .motion-arrow-guide {
+    right: 9px;
+  }
+
+  .motion-arrow-card > .motion-arrow-guide {
+    bottom: -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-arrow:is(:hover, :focus-within) .motion-arrow-guide path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}
+
+.entry-row.motion-arrow > :is(.motion-arrow-rest, .motion-arrow-guide) {
+  display: block;
+  background: transparent;
+}
+
+.entry-row.motion-arrow > .motion-arrow-guide {
+  width: auto;
+}
+
+.motion-arrow-card > :is(small, strong, p, span:not([aria-hidden])),
+.hero-path-trigger > .hero-path-label {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-path-trigger > .hero-path-label {
+  position: absolute;
+}
+
+.library-cta > a.motion-arrow,
+.practice-empty.motion-arrow {
+  padding-right: 112px;
+}
+
+.practice-mode-picker nav > a.motion-arrow {
+  padding-right: 100px;
+}
+
+.practice-mode-picker nav > a > :is(.motion-arrow-rest, .motion-arrow-guide) {
+  padding: 0;
+}

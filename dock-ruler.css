@@ -1,0 +1,53 @@
+.dock-ruler {
+  position: fixed;
+  z-index: 40;
+  left: max(var(--dock-left, 16px), env(safe-area-inset-left));
+  top: 50%;
+  width: 36px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  touch-action: none;
+}
+
+.dock-ruler canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.dock-ruler-mask {
+  position: fixed;
+  z-index: 39;
+  inset: 0 auto 0 0;
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, black 0% 55%, transparent 100%);
+}
+
+.dock-ruler-sensor {
+  position: absolute;
+  inset-inline-start: -8px;
+  width: calc(100% + 8px);
+  pointer-events: auto;
+}
+
+.dock-ruler a {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: var(--dock-hit-width, 36px);
+  height: var(--dock-hit);
+  transform: translateY(calc(var(--dock-y) - 50%));
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock-ruler a:focus-visible {
+  outline: 1px solid #E87950;
+  outline-offset: -1px;
+}
+
+@media (max-width: 760px) {
+  .dock-ruler, .dock-ruler-mask { display: none; }
+}

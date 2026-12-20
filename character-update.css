@@ -1,0 +1,131 @@
+/* Read the sound first, then connect it to the character and a familiar word. */
+.hanzi-grid { gap: 0; }
+
+.hanzi,
+.hanzi.is-expanded {
+  display: grid;
+  grid-column: span 1;
+  grid-template: 1fr / minmax(0, 1fr);
+  align-content: stretch;
+  min-height: 206px;
+  padding: 16px 18px;
+  text-align: left;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.hanzi-core,
+.hanzi.is-expanded .hanzi-core {
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr);
+  align-self: center;
+  justify-items: center;
+  min-height: 0;
+  padding: 0;
+  transform: none;
+}
+
+.hanzi-reading-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.hanzi-reading {
+  display: grid;
+  justify-self: end;
+  gap: 13px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  transition: opacity .18s ease;
+}
+
+.hanzi-pinyin {
+  display: grid;
+  gap: 2px;
+  color: var(--blue);
+  font: 500 clamp(24px, 14cqi, 48px)/1.17 var(--serif);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+
+.hanzi-focus { color: var(--orange); font: 600 12px/1.4 var(--sans); letter-spacing: .01em; }
+
+.hanzi .hanzi-character,
+.hanzi.is-expanded .hanzi-character {
+  flex: none;
+  color: var(--blue);
+  font: 500 clamp(38px, 20cqi, 64px)/1.08 var(--serif);
+}
+
+.word-slot {
+  min-width: 0;
+  width: 100%;
+}
+
+.hanzi .word-panel,
+.hanzi.is-expanded .word-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 8px 0 0;
+  background: none;
+  transform: none;
+}
+
+.hanzi .word-panel {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease, visibility 0s linear 140ms;
+}
+
+.hanzi.is-expanded .word-panel {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.hanzi .word-panel::before { display: none; }
+.hanzi .word-label { margin: 0; color: var(--muted); font: 500 10px/1.2 var(--sans); letter-spacing: .05em; white-space: nowrap; }
+.hanzi .word-example { color: var(--blue); text-align: center; font: 500 clamp(13px, 5cqi, 16px)/1.3 var(--sans); white-space: nowrap; }
+.hanzi-grid[data-pinyin="hover"] .hanzi-reading{opacity:0}
+.hanzi-grid[data-pinyin="hover"] .hanzi:hover .hanzi-reading,
+.hanzi-grid[data-pinyin="hover"] .hanzi.pinned .hanzi-reading{opacity:1}
+.hanzi-grid[data-pinyin="none"] .hanzi-reading {
+  display: none;
+}
+.hanzi-grid[data-pinyin="none"] .hanzi-reading-group { gap: 0; }
+.hanzi.is-expanded{background:rgba(165,169,216,.16)}
+.hanzi:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
+@media (max-width: 1050px) { .hanzi, .hanzi.is-expanded { padding-inline: 14px; } }
+@media (max-width: 760px) {
+  .hanzi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+
+  .character-page .hanzi,
+  .character-page .hanzi.is-expanded {
+    min-block-size: clamp(108px, 29vw, 148px);
+    padding: 10px 8px;
+  }
+
+  .hanzi-reading-group { gap: 6px; }
+  .hanzi-reading { gap: 6px; }
+  .hanzi-pinyin { font-size: clamp(18px, 16cqi, 36px); }
+  .hanzi-focus { font-size: clamp(10px, 7cqi, 12px); }
+
+  .hanzi .hanzi-character,
+  .hanzi.is-expanded .hanzi-character {
+    font-size: clamp(28px, 23cqi, 51px);
+  }
+}
+@media(max-width:520px){.character-page>*{min-width:0}.character-head .meta-row{flex-wrap:wrap;gap:8px}.character-head h1{font-size:clamp(46px,14vw,60px)}.character-head .library-scope{display:block!important}.character-head .library-scope p{margin-top:8px}.character-tools,.final-filter,.filter-global,.filter-tabs,.hanzi-grid{min-width:0}.filter-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-tabs button{min-width:0}.hanzi{overflow:hidden}}
+@media (prefers-reduced-motion: reduce) { .hanzi .hanzi-core, .hanzi .hanzi-reading, .hanzi .hanzi-pinyin, .hanzi .hanzi-character, .hanzi .word-panel { transition: none; } }

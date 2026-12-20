@@ -1,0 +1,183 @@
+@media (max-width: 760px) {
+  :root {
+    --mobile-section-space: 36px;
+    --mobile-content-space: 18px;
+  }
+
+  .page-intro,
+  .practice-topic-head,
+  .notes-hero,
+  .basics-hero {
+    min-block-size: 0;
+    padding-block: 24px 28px;
+  }
+
+  .page-intro h1,
+  .notes-hero h1,
+  .basics-hero h1 {
+    margin-block: 24px 14px;
+  }
+
+  .page-intro > p,
+  .practice-topic-head > p:last-of-type,
+  .notes-lead,
+  .basics-hero > p {
+    grid-column: 1 / -1;
+    font-size: 1.0625rem;
+    line-height: 1.58;
+    text-wrap: pretty;
+  }
+
+  .practice-topic-head .topic-kicker { margin-block: 20px 8px; }
+  .practice-topic-head > p:last-of-type { margin-block: 16px 0; }
+  .quiz-practice { padding-block: 12px var(--mobile-section-space); }
+
+  .learning-path,
+  .index-preview,
+  .about-section,
+  .initials-section,
+  .finals-section,
+  .whole-section,
+  .spelling-preview,
+  .spelling-rules,
+  .topics,
+  .side-stories,
+  .correction-flow,
+  .confusion-index,
+  .polyphones,
+  .tongue-library,
+  main #sources,
+  main #articulation-parts,
+  main #topic-articulation,
+  main #topic-method,
+  main #topic-memory,
+  main #test,
+  main #topic-library,
+  .reading-strip {
+    padding-block: var(--mobile-section-space);
+  }
+
+  .about-section h2.semantic-heading {
+    grid-column: 1 / -1;
+    margin-block: 20px 0;
+  }
+
+  .about-section > .about-copy {
+    grid-column: 1 / -1;
+    margin-block-start: var(--mobile-content-space);
+    min-inline-size: 0;
+    max-inline-size: 40rem;
+    line-height: 1.6;
+  }
+
+  .about-section .about-copy p { margin-block: 0 10px; }
+  .about-section .about-copy p:last-child { margin-block-end: 0; }
+  .index-preview .index-links { margin-block-start: 12px; }
+  .index-preview .index-links > a { min-block-size: 80px; }
+  .home-hero .hero-en { margin-block: 14px 20px; }
+  .home-hero .hero-statement { margin-block-start: 12px; }
+
+  .spelling-preview { min-block-size: 0; }
+  .spelling-preview h2,
+  .spelling-rules-head h2 {
+    margin-block: 22px 12px;
+  }
+
+  .spelling-preview > p,
+  .spelling-rules-head > p {
+    grid-column: 1 / -1;
+    margin-block: 0;
+    line-height: 1.58;
+  }
+
+  .rule-list { margin-block-start: var(--mobile-content-space); }
+  .rule-list article {
+    min-block-size: 0;
+    row-gap: 8px;
+    padding-block: 16px;
+  }
+  .rule-list p { margin-block-start: 8px; line-height: 1.55; }
+
+  .entry-system { padding-block: 0 28px; }
+  .entry-system .practice-entry { padding-block: 16px; }
+  .topics-head h2,
+  .side-story-head h2,
+  .correction-flow h2 {
+    margin-block: 18px 12px;
+  }
+  .topics-head > p { margin-block: 0; line-height: 1.58; }
+  .topic-groups { padding-block-start: var(--mobile-content-space); }
+  .correction-flow ol { margin-block-start: var(--mobile-content-space); }
+  .correction-flow li { padding-block: 12px; }
+  .correction-anatomy .anatomy-map { margin-block-start: var(--mobile-content-space); }
+
+  .character-page { padding-block: 24px 36px; }
+  .character-page .character-head h1 { margin-block: 20px 12px; }
+  .character-page .character-note { margin-block: 12px 0; }
+  .character-page .library-scope p { line-height: 1.55; }
+
+  .notes-scope { margin-block-start: var(--mobile-content-space); }
+  .confusion-index > header { margin-block-end: 16px; }
+  .polyphones-head { padding-block-end: var(--mobile-content-space); }
+  .polyphone-guide { margin-block-end: var(--mobile-content-space); }
+  .polyphone-guide dl { row-gap: 12px; }
+  .polyphone-guide dt { margin-block-end: 6px; }
+  .polyphone-entry { padding-block: 18px; }
+  .polyphone-entry .reading { padding-block: 10px 2px; }
+  .polyphone-entry .reading h3 { margin-block-end: 8px; }
+  .tongue-library > header { margin-block-end: var(--mobile-content-space); }
+  .tongue-list section { padding-block: 16px; }
+  .tongue-list h3 { margin-block-end: 12px; padding-block-end: 10px; }
+  .tongue-list section > p { padding-block: 10px; line-height: 1.6; }
+
+  .nasal-hero { padding-block: 24px var(--mobile-section-space); }
+  .nasal-hero .hero-copy { padding-block-start: 22px; }
+  .nasal-hero .hero-copy > p { margin-block: 14px 0; line-height: 1.6; }
+  .nasal-hero .nasal-switcher { margin-block-start: var(--mobile-content-space); }
+  .nasal-hero .sound-contrast {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: var(--mobile-content-space);
+  }
+  .nasal-hero .sound-contrast article {
+    min-block-size: 0;
+    padding-block: 14px;
+  }
+  .nasal-hero .sound-contrast article + article {
+    border-inline-start: 0;
+    border-block-start: 1px solid rgba(233,231,223,.3);
+  }
+  .nasal-hero .sound-contrast .sound-heading { margin-block: 12px; }
+  .nasal-hero .sound-contrast p { line-height: 1.55; }
+  .nasal-hero .sound-contrast i { margin-block-start: 10px; line-height: 1.5; }
+
+  main #topic-articulation .articulation-figure,
+  main #topic-method .method-steps,
+  main #topic-memory .family-list,
+  main #test .question-grid,
+  main #topic-library > a { margin-block-start: var(--mobile-content-space); }
+
+  .nasal-hero ~ section .section-heading h2,
+  .nasal-hero ~ section .test-head h2,
+  .nasal-hero ~ section.library-cta h2 { margin-block: 14px 10px; }
+  .nasal-hero ~ section .section-heading p,
+  .nasal-hero ~ section .test-head p,
+  .nasal-hero ~ section.library-cta p { margin-block: 0; line-height: 1.58; }
+
+  .method-steps li {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 10px;
+    min-block-size: 0;
+    padding-block: 14px;
+  }
+  .method-steps p { line-height: 1.58; }
+  #topic-memory .family-list article { min-block-size: 0; padding-block: 14px; }
+  #topic-memory .family-list article p { margin-block-start: 8px; }
+  #topic-reading .phrase-list > span { min-block-size: 0; padding-block: 12px; }
+  #test .test-score { margin-block-start: var(--mobile-content-space); }
+  #test .question-grid article { min-block-size: 0; padding: 14px 8px 12px; }
+  #test .question-grid article > strong { font-size: clamp(50px, 12vw, 68px); }
+  #test .question-grid article.is-answered { padding-block-start: 35px; }
+  #test .test-reset { margin-block-start: 16px; }
+
+  .self-check { padding-block-end: var(--mobile-section-space); }
+}

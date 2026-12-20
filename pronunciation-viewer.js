@@ -4,6 +4,7 @@ const pronunciationSlides=pronunciationKeys.map(key=>({key,src:`assets/pronuncia
 const pronunciationViewer=document.querySelector('#pronunciation-pilot');
 if(pronunciationViewer){
   const section=pronunciationViewer.closest('.finals-section');
+  const rows=section.querySelectorAll('.final-groups article');
   const image=pronunciationViewer.querySelector('[data-pronunciation-image]');
   const title=pronunciationViewer.querySelector('[data-pronunciation-title]');
   const count=pronunciationViewer.querySelector('[data-pronunciation-count]');
@@ -11,26 +12,38 @@ if(pronunciationViewer){
   const toggle=document.querySelector('[data-pronunciation-toggle]');
   const triggers=[...document.querySelectorAll('[data-pronunciation]')];
   let activeIndex=0;
+  const positionViewer = placePronunciationViewer(pronunciationViewer, () =>
+    triggers.find(trigger => trigger.dataset.pronunciation === pronunciationSlides[activeIndex].key)?.closest('article')
+  );
   pronunciationSlides.forEach(slide=>{const preload=new Image();preload.src=slide.src});
   const show=index=>{
     activeIndex=(index+pronunciationSlides.length)%pronunciationSlides.length;
     const slide=pronunciationSlides[activeIndex];
     image.src=slide.src;image.alt=slide.alt;title.textContent=slide.key;count.textContent=`${String(activeIndex+1).padStart(2,'0')} / ${pronunciationSlides.length}`;copy.textContent=slide.copy;
+    positionViewer();
     triggers.forEach(trigger=>{const active=!pronunciationViewer.hidden&&trigger.dataset.pronunciation===slide.key;trigger.classList.toggle('active',active);trigger.setAttribute('aria-pressed',String(active))});
   };
   const setOpen=(open,remember=true)=>{
-    pronunciationViewer.hidden=!open;section?.classList.toggle('pronunciation-open',open);toggle?.setAttribute('aria-expanded',String(open));
+    const update=()=>{
+    pronunciationViewer.hidden=!open;section.classList.toggle('pronunciation-open',open);toggle?.setAttribute('aria-expanded',String(open));
     if(toggle)toggle.textContent=open?'收起图解':'显示图解';
     if(remember)localStorage.setItem('zijue-pronunciation-diagram',open?'open':'closed');
     show(activeIndex);
+    };
+    if(pronunciationViewer.hidden===open) animatePronunciationLayout(pronunciationViewer,rows,update,remember);
+    else update();
   };
   triggers.forEach(trigger=>trigger.addEventListener('click',()=>{
     const index=pronunciationSlides.findIndex(slide=>slide.key===trigger.dataset.pronunciation);
     show(index);setOpen(true)
   }));
   toggle?.addEventListener('click',()=>setOpen(pronunciationViewer.hidden));
+  pronunciationViewer.querySelector('[data-diagram-close]').addEventListener('click', () => {
+    setOpen(false);
+    triggers.find(trigger => trigger.dataset.pronunciation === pronunciationSlides[activeIndex].key)
+      ?.focus({preventScroll:true});
+  });
   pronunciationViewer.querySelector('[data-pronunciation-prev]').addEventListener('click',()=>show(activeIndex-1));
   pronunciationViewer.querySelector('[data-pronunciation-next]').addEventListener('click',()=>show(activeIndex+1));
-  show(0);
-  setOpen(localStorage.getItem('zijue-pronunciation-diagram')==='open',false);
+  setOpen(localStorage.getItem('zijue-pronunciation-diagram') !== 'closed', false);
 }
