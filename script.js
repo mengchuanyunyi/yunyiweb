@@ -2,9 +2,9 @@ if(!document.querySelector('link[href*="mouth-cursor.css"]')){const mouthCursorS
 if(!document.querySelector('script[src*="mouth-cursor.js"]')){const mouthCursorScript=document.createElement('script');mouthCursorScript.src='mouth-cursor.js?v=20261124-12';document.body.append(mouthCursorScript)}
 history.scrollRestoration = 'manual';
 window.addEventListener('pageshow', () => {
-  const homeSection = document.documentElement.classList.contains('skip-launch')
-    && document.getElementById(location.hash.slice(1));
-  if (!homeSection) requestAnimationFrame(() => window.scrollTo(0, 0));
+  if (!document.getElementById(location.hash.slice(1))) {
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
 });
 const directionStyles=document.createElement('link');directionStyles.rel='stylesheet';directionStyles.href='directional-system.css';document.head.append(directionStyles);const directionOrientation=document.createElement('link');directionOrientation.rel='stylesheet';directionOrientation.href='directional-orientation.css';document.head.append(directionOrientation);const latestAdjustments=document.createElement('link');latestAdjustments.rel='stylesheet';latestAdjustments.href='latest-adjustments.css';document.head.append(latestAdjustments);const motionAlignment=document.createElement('link');motionAlignment.rel='stylesheet';motionAlignment.href='motion-alignment.css';document.head.append(motionAlignment);const pinyinSpacing=document.createElement('link');pinyinSpacing.rel='stylesheet';pinyinSpacing.href='pinyin-spacing.css';document.head.append(pinyinSpacing);const defaultPinyinGap=document.createElement('link');defaultPinyinGap.rel='stylesheet';defaultPinyinGap.href='default-pinyin-gap.css';document.head.append(defaultPinyinGap);const entryHoverFix=document.createElement('link');entryHoverFix.rel='stylesheet';entryHoverFix.href='entry-hover-fix.css';document.head.append(entryHoverFix);const soundControlSize=document.createElement('link');soundControlSize.rel='stylesheet';soundControlSize.href='sound-control-size.css';document.head.append(soundControlSize);
 document.querySelectorAll('.entry-row').forEach(row=>{const action=row.querySelector(':scope>a,:scope>button');if(!action)return;row.addEventListener('click',event=>{if(event.target.closest('a,button'))return;action.click()})});
