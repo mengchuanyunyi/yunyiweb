@@ -1,0 +1,2429 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHZ — TWO SIDES.</title>
+<style>
+/* 01 全局与导航 */
+*{box-sizing:border-box}body{margin:0;background:#000;color:#c5c5c5;font-family:Arial,"PingFang SC",sans-serif}main{padding:3% 4%;overflow:hidden}header,.meta,.sub,.tickethead{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #454545;padding-bottom:1.8%}a{color:inherit;text-decoration:none}nav{display:flex;gap:clamp(8px,3vw,40px);font-size:clamp(12px,1.35vw,15px)}.logo{display:inline-flex;font-size:clamp(23px,5vw,55px);font-weight:900;letter-spacing:-.055em;line-height:1}.s{color:#e72c81}.h,.z{color:#b9e83c}.h{position:relative}.h:before{content:'H';position:absolute;inset:0;color:#e72c81;clip-path:polygon(0 0,100% 0,0 100%)}.meta,.sub,.tickethead{font-size:clamp(10px,1.1vw,16px);letter-spacing:.07em}.meta{padding-top:2%}.sub{padding:1% 0 2%}canvas{display:block;width:100%;height:auto}.overview{display:grid;grid-template-columns:1fr 1fr;gap:7%;padding:6% 0;border-bottom:1px solid #454545}.overview h2{font-size:clamp(18px,4vw,76px);line-height:1.25;margin:5% 0}.overview p{font-size:clamp(14px,1.45vw,22px);line-height:1.8}.route{line-height:1.8}.tickethead{padding:4% 0 2%}.tickets{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:0 2%}.tickets svg{display:block;width:100%;overflow:visible;user-select:none}.stub{cursor:grab;touch-action:none}footer{border-top:1px solid #454545;margin-top:6%;padding:3% 0}button{background:#000;color:#c5c5c5;border:1px solid #777;padding:12px;cursor:pointer}a:focus-visible,button:focus-visible,.stub:focus-visible{outline:2px solid #fff;outline-offset:4px}#city{min-height:90vh}#city h1{font-size:clamp(42px,12vw,180px);margin:10vh 0 0}#city:not([hidden]){animation:arrival .65s ease-out}@keyframes arrival{from{transform:translateX(-8%)}to{transform:translateX(0)}}@media(max-width:600px){.overview,.tickets{grid-template-columns:1fr}.tickets{gap:24px}nav{gap:8px;font-size:11px}.meta,.sub{letter-spacing:0}}@media(prefers-reduced-motion:reduce){#city{animation:none!important}}
+
+/* V1.0.5 门票放大：去掉SVG画布内部无效留白，保持原票面坐标及撕拉算法 */
+.tickethead{padding:5% 0 2%;font-weight:700}.tickets{padding:0;gap:clamp(24px,4vw,72px);align-items:start}.tickets>div{min-width:0}.tickets svg{width:100%;height:auto;overflow:visible}.overview{margin-top:6%;border-top:1px solid #454545}.profile{display:grid;grid-template-columns:max-content 1fr;gap:12px 24px;margin:24px 0;font-size:clamp(14px,1.25vw,20px);line-height:1.5}.profile dt{color:#999}.profile dd{margin:0}.materials{padding:5% 0;border-bottom:1px solid #454545}.materials h2{font-size:clamp(22px,3vw,48px);margin:18px 0}.materials p{line-height:1.7;color:#999}@media(max-width:600px){.tickets{gap:32px}.profile{gap:8px 16px}.overview{margin-top:10%}}
+
+/* V1.0.6 增量样式 */
+#city{--primary:#e72c81;--accent:#b9e83c}#city:not([hidden]){animation:none}.city-heading{position:relative;overflow:hidden}.city-heading h1{font-size:clamp(42px,12vw,180px);font-weight:900;line-height:1.13;margin:10vh 0 0;color:var(--primary);letter-spacing:-.055em}.mapstage{position:relative;margin:4vh -4.35% 0;min-height:640px;overflow:hidden}.mapstage canvas{position:absolute;inset:0;width:100%;height:100%}.mapinfo{position:relative;margin-left:auto;width:min(35%,460px);min-width:280px;padding:28px;background:rgba(0,0,0,.92);min-height:640px}.mapinfo small,.mapinfo h2{color:var(--accent)}#locationlist button{display:block;width:100%;border:0;border-bottom:1px solid #454545;text-align:left;padding:12px 0;background:none;color:#c5c5c5}#locationlist button[aria-pressed=true]{color:var(--accent)}#mapreset{color:var(--accent);border:0;padding-left:0}.mapinfo a{font-size:11px;text-decoration:underline}.ticketflight{position:fixed;z-index:9998;pointer-events:none;overflow:visible}.ticketflight svg{width:100%;height:100%;overflow:visible}@media(max-width:650px){.mapstage{min-height:0}.mapstage canvas{position:relative;height:380px}.mapinfo{width:100%;min-height:0;min-width:0}.city-heading h1{font-size:12vw}}
+#back,.place-back {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin-top:10px;
+  padding:0 13px 0 10px;
+  border:1px solid transparent;
+  border-radius:999px;
+  color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 8%,#000);
+  font-size:clamp(.8rem,1.1vw,.95rem);
+  font-weight:650;
+}
+#back,.place-back {transition:background-color .18s ease}
+:is(#back,.place-back):hover {background:color-mix(in srgb,var(--primary) 15%,#000)}
+:is(#back,.place-back):focus-visible {outline:2px solid var(--primary);outline-offset:3px}
+:is(#back,.place-back) svg {flex:none;transition:transform .18s ease}
+:is(#back,.place-back):hover svg {transform:translateX(-2px)}
+#cityTitle:focus {outline:none}
+@media(prefers-reduced-motion:reduce){:is(#back,.place-back),:is(#back,.place-back) svg {transition:none}}
+
+/* V1.0.7 辅助色仅用于信息符号；F17照片档案 */
+#locationlist button{display:flex;align-items:center;gap:10px}#locationlist button[aria-pressed=true]{color:var(--primary);font-weight:700}.locdot,.locarrow,.accent{color:var(--accent)}.locdot{font-size:10px}.locarrow{margin-left:auto}.mapinfo h2{color:#c5c5c5}#archive{padding:5vh 0;border-top:1px solid #454545}.stackcard{position:absolute;inset:0;background:#171717;border:1px solid #555;display:grid;place-items:center;overflow:hidden;transition:transform .35s ease,opacity .25s;pointer-events:none}.stackcard img{width:100%;height:100%;object-fit:contain}.photonav{display:flex;align-items:center;justify-content:space-between}.photonav button,.photoUpload{color:var(--accent);background:none;border:0;font-size:24px;cursor:pointer}.photonav button:disabled{opacity:.3;cursor:default}.photoUpload{font-size:14px;display:inline-block;margin-top:12px}.photoUpload input{display:block;font-size:12px;color:#c5c5c5;margin-top:8px}@media(prefers-reduced-motion:reduce){.stackcard{transition:none}}
+/* 标题文字和反色层使用同一排版盒。 */
+.city-heading {margin-top:10vh}
+#city .city-heading h1 {
+  font-size:clamp(42px,12vw,180px);
+  font-weight:900;
+  line-height:1.13;
+  margin:0;
+  letter-spacing:-.055em;
+}
+.mapstage {display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,21vw,248px);min-height:0}
+#roadmap {position:relative;min-width:0;height:clamp(390px,60svh,555px);background:#000}
+#roadmap canvas {position:absolute;width:auto;height:auto}
+.mapinfo {width:auto;min-width:0;min-height:0;max-height:clamp(390px,60svh,555px);overflow-y:auto;margin-left:0;padding:20px 16px}
+.mapinfo h2,.mapinfo small,#mapreset,#locationlist button[aria-pressed=true] {color:#e72c81}
+.locdot {color:#b9e83c}
+@media(max-width:650px){.mapstage {grid-template-columns:1fr}#roadmap {height:clamp(270px,48svh,390px)}.mapinfo {max-height:none;overflow:visible}}
+.city-heading {container-type:inline-size}
+@media (prefers-reduced-motion:no-preference) {
+  .city-heading[data-print-offset] {overflow:visible}
+  .city-heading[data-print-offset] .city-title-glyph {color:transparent;-webkit-text-stroke-color:transparent}
+  .city-heading[data-print-offset] .city-title-glyph::before,
+  .city-heading[data-print-offset] .city-title-glyph::after {
+    content:attr(data-glyph);
+    content:attr(data-glyph) / "";
+    position:absolute;inset:0;pointer-events:none;
+    -webkit-text-stroke-color:currentColor;
+    transform-origin:var(--print-origin,50% 50%);
+  }
+  .city-heading[data-print-offset] .city-title-glyph::before {
+    color:var(--accent);
+    --ink-spread:calc(var(--print-strength,0) * var(--print-spread,0) * 1.22);
+  }
+  .city-heading[data-print-offset] .city-title-glyph::after {
+    color:var(--primary);
+    --ink-spread:calc(var(--print-strength,0) * var(--print-spread,0) * .22);
+  }
+  .city-heading[data-print-offset] .city-title-glyph::before,
+  .city-heading[data-print-offset] .city-title-glyph::after {
+    transform:scale(calc(1 + var(--ink-spread)),calc(1 + var(--ink-spread) * 1.9));
+  }
+  .city-title-row {isolation:isolate}
+  .city-heading[data-print-offset] .city-title-glyph::before {z-index:0}
+  .city-heading[data-print-offset] .city-title-glyph::after {z-index:1}
+
+}
+.city-title-glyph {position:relative;display:inline-block}
+#city .city-heading h1 {font-size:min(192px,var(--city-title-fit,13cqw));white-space:nowrap}
+.city-title-row {display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+.city-title-cn {
+  font-family:"PingFang SC","Heiti SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:var(--city-cn-scale,.84em);
+  font-weight:900;
+  letter-spacing:0;
+  text-align:right;
+  -webkit-text-stroke:.018em currentColor;
+  transform:translateY(var(--city-cn-shift,0px));
+}
+.ticketflight {will-change:transform}
+.mapinfo h2,.mapinfo small,#mapreset,#locationlist button[aria-pressed=true] {color:var(--primary)}
+.locdot {color:var(--accent)}
+.map-pin {width:36px;height:36px;padding:0;border:0;background:transparent;border-radius:50%}
+.map-pin::before {content:'';position:absolute;inset:14px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 1px #000}
+.map-pin span {display:none;position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);padding:5px 7px;background:#000;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+.map-pin[aria-pressed=true] {z-index:2}
+.map-pin[aria-pressed=true] span {display:block}
+.map-pin[aria-pressed=true]::before {inset:12px;box-shadow:0 0 0 1px #000}
+.map-pin:focus-visible {outline:2px solid #fff}
+
+/* City map and Hangzhou's district archive. */
+.mapstage {gap:clamp(14px,2vw,32px);margin-inline:0}
+.mapinfo {padding:16px clamp(12px,1.6vw,24px);border:1px solid #303030}
+.mapinfo nav {margin-inline:0}
+.city-heading {margin-top:clamp(20px,4vh,44px)}
+.mapstage {
+  grid-template-columns:minmax(0,1fr) clamp(240px,24%,324px);
+  align-items:stretch;
+  margin-top:clamp(16px,2.5vh,28px);
+}
+.mapstage #roadmap {height:auto;min-height:clamp(460px,64svh,630px);border:1px solid #303030;scroll-margin-top:12px}
+.mapstage .mapinfo {max-height:none;overflow:visible}
+.mapstage .mapinfo h2 {margin:0;font-size:clamp(18px,2vw,25px)}
+.mapstage #mapstatus {margin:6px 0 8px}
+.map-day {border-top:1px solid #454545;padding-block:8px}
+.map-day h3 {margin:0 0 3px;font-size:13px;color:#ccc;font-variant-numeric:tabular-nums}
+#locationlist .map-day button {min-height:34px;padding:6px 4px;line-height:1.35;text-align:left}
+#locationlist .map-day button:not(:disabled):hover {color:var(--primary)}
+#locationlist .map-day button:disabled {color:#999}
+.mapstage #locationdetail {margin:8px 0;font-size:12px;line-height:1.45}
+@media(pointer:coarse) {#locationlist .map-day button {min-height:44px}}
+.map-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mapstage #mapreset {min-height:36px;margin:0}
+.map-foot p {margin:0;font-size:11px}
+#cityPlaces {margin-top:clamp(32px,5vw,76px)}
+#cityPlaces h2 {color:#ededed;font-size:clamp(25px,3vw,44px);margin:0 0 24px}
+.district {padding:18px 0 0;border-top:1px solid #454545}
+.district + .district {margin-top:clamp(30px,5vw,65px)}
+.district h3 {color:var(--primary);margin:0 0 16px;font-size:clamp(16px,1.55vw,22px)}
+.place-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(14px,2vw,32px)}
+@media(min-width:1280px) {.place-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
+.place-card {display:block;min-width:0}
+.place-media {position:relative;display:block;aspect-ratio:2/1;overflow:hidden;isolation:isolate;background:#171717;border:1px solid #454545}
+.place-media::before {content:'';position:absolute;inset:0;background:
+  linear-gradient(to top right,transparent calc(50% - .6px),#353535 50%,transparent calc(50% + .6px)),
+  linear-gradient(to bottom right,transparent calc(50% - .6px),#353535 50%,transparent calc(50% + .6px))}
+.place-media img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.place-media:has(img:not([hidden]))::before {display:none}
+.place-placeholder {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;text-align:center;color:#a6a6a6;background:#171717;font-size:13px;white-space:nowrap}
+.place-caption {position:absolute;inset:auto 0 0;padding:clamp(9px,1.3vw,18px);background:var(--primary);color:#000;transform:translateY(101%);transition:transform .24s cubic-bezier(.22,.7,.24,1)}
+.place-caption strong {
+  display:block;width:max-content;white-space:nowrap;
+  font-size:min(clamp(15px,1.65vw,24px),var(--caption-fit,24px));line-height:1.22;
+}
+.place-caption span {display:block;margin-top:4px;font-size:clamp(11px,1vw,14px)}
+.place-card:focus-visible .place-caption {transform:translateY(0)}
+@media(hover:hover) {.place-card:hover .place-caption {transform:translateY(0)}}
+.place-label {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:10px;line-height:1.45}
+.place-label strong {color:#e2e2e2;min-width:0;font-size:clamp(14px,1.35vw,19px)}
+.place-label time {color:#a6a6a6;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.place-card:focus-visible,#locationlist button:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+#placeView {padding-top:clamp(20px,4vh,44px)}
+.place-back {margin:0 0 clamp(16px,2.5vw,34px)}
+.place-hero {
+  --frame-width:min(108.695652%,1280px);
+  display:grid;align-items:end;width:var(--frame-width);aspect-ratio:2/1;
+  margin-inline:calc((100% - var(--frame-width))/2);border:0;background-size:cover;background-position:center;
+}
+.place-hero > img {filter:brightness(.86)}
+.place-hero .place-placeholder {top:35%}
+.place-hero[data-fit="contain"] > img {backdrop-filter:blur(14px) brightness(.44)}
+.place-hero:has(> img:not([hidden]))::after {content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.93),rgba(0,0,0,.54) 21%,rgba(0,0,0,.14) 46%,transparent 66%);pointer-events:none}
+.place-hero-text {position:relative;z-index:1;padding:0 4vw clamp(22px,4.5vh,54px)}
+#city .place-hero-text h1 {margin:0;color:var(--primary);font-size:clamp(26px,5.5vw,76px);line-height:1.1;overflow-wrap:anywhere}
+.place-hero-text p {margin:10px 0 0;color:#eee;font-size:clamp(.8rem,1.2vw,1rem)}
+.place-hero[data-composition] {background-color:#000;isolation:isolate}
+.place-hero[data-composition]::after {display:none}
+.place-hero[data-composition] > img {pointer-events:none}
+.place-hero[data-composition="top"] {align-items:start}
+.place-hero[data-composition="top"] > img {mask-image:linear-gradient(to bottom,transparent 7%,transparent 13%,#000 47%)}
+.place-hero[data-composition="top"] .place-hero-text {padding:clamp(16px,3vw,48px) 4vw 0}
+.place-hero[data-composition="bottom"] > img {mask-image:linear-gradient(to bottom,#000 50%,transparent 91%)}
+.place-hero[data-composition="side"] > img {mask-image:linear-gradient(to right,transparent 1%,transparent 17%,#000 54%)}
+.place-hero[data-composition="side"] .place-hero-text {align-self:center;max-width:46%;padding-block:24px}
+#placeView:has(.place-hero[data-composition="marquee"]) {
+  --marquee-back-top:8px;--marquee-back-height:44px;
+  position:relative;padding-top:0;
+}
+#placeView:has(.place-hero[data-composition="marquee"]) .place-back {
+  position:absolute;inset:var(--marquee-back-top) auto auto 0;min-height:var(--marquee-back-height);
+  z-index:3;margin:0;background:#17070e;
+}
+#placeView:has(.place-hero[data-composition="marquee"]) .place-back:hover {background:#2b0d1c}
+#city[data-city="HZ"] #placeView:has(.place-hero[data-composition="marquee"]) .place-back {
+  background:color-mix(in srgb,var(--primary) 10%,#000);
+}
+#city[data-city="HZ"] #placeView:has(.place-hero[data-composition="marquee"]) .place-back:hover {
+  background:color-mix(in srgb,var(--primary) 17%,#000);
+}
+.place-hero[data-composition="marquee"] {
+  container-type:inline-size;--frame-width:108.695652%;
+  --marquee-top:calc(var(--marquee-back-top) + var(--marquee-back-height) + 10px);
+  max-height:max(184px,calc(100svh - 144px));
+}
+.place-hero[data-composition="marquee"] > img {
+  z-index:1;inset:auto auto 0 -3%;width:106%;height:79%;object-fit:cover;
+  filter:brightness(.72) saturate(.84);
+}
+.place-hero[data-composition="marquee"]:not([data-cutout]) > img {
+  height:58%;
+}
+.place-hero[data-composition="marquee"][data-cutout] > img {
+  inset:auto 0 0;width:100%;height:84%;object-fit:contain;object-position:center bottom;
+}
+.place-hero[data-composition="marquee"][data-cutout="astronomy-museum"] > img {
+  inset:auto auto 0 -2%;width:104%;height:94%;object-fit:cover;
+}
+.place-hero[data-composition="marquee"][data-cutout][data-panorama] > img {
+  height:88%;
+  transform:scale(var(--hero-scale,1));
+  transform-origin:center bottom;
+}
+#city[data-city="HZ"] .place-hero[data-composition="marquee"][data-cutout][data-panorama] > img {
+  inset:auto auto 0 50%;
+  width:calc(109% * var(--hero-scale,1));
+  height:100%;
+  transform:translateX(-50%);
+}
+#city[data-city="HZ"] .place-hero[data-composition="marquee"][data-panorama][data-cutout="bac-art-community"] > img {height:94%}
+#city[data-city="HZ"] .place-hero[data-composition="marquee"][data-panorama][data-cutout="natural-design"] > img {height:96%}
+@media(max-width:650px){
+  #city[data-city="HZ"] .place-hero[data-composition="marquee"][data-panorama]:is([data-cutout="big-roof"],[data-cutout="natural-design"]) > img {
+    width:calc(103% * var(--hero-scale,1));
+  }
+}
+.place-hero[data-composition="marquee"][data-fit="contain"] > img {
+  object-position:center bottom;backdrop-filter:none;
+}
+.place-hero[data-composition="marquee"] .place-hero-text {
+  position:absolute;inset:auto 0 0;display:flex;justify-content:flex-end;
+  z-index:3;padding:0 clamp(12px,3cqw,36px);
+}
+.place-hero[data-composition="marquee"] :is(#placeTitle,#placeDate) {
+  position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.place-marquee {
+  position:absolute;inset:var(--marquee-top) 0 auto;
+  z-index:0;overflow:hidden;
+}
+.place-marquee-row {overflow:hidden}
+.place-marquee-track {
+  display:flex;width:max-content;color:var(--primary);font-weight:900;
+  font-size:clamp(20px,min(calc((50cqw - var(--marquee-top)) / 4.35),calc((100svh - 206px) / 4.35),8.4cqw),160px);
+  line-height:1.06;letter-spacing:-.035em;white-space:nowrap;
+  animation:place-marquee-scroll var(--marquee-duration,0s) linear infinite;
+}
+.place-marquee-row:nth-child(even) .place-marquee-track {animation-direction:reverse;animation-delay:calc(var(--marquee-duration,0s) * -.36)}
+.place-marquee-row:nth-child(3) .place-marquee-track {animation-delay:calc(var(--marquee-duration,0s) * -.23)}
+.place-marquee-row:nth-child(4) .place-marquee-track {animation-delay:calc(var(--marquee-duration,0s) * -.52)}
+.place-marquee-copy {display:flex;align-items:center;gap:.4em;padding-inline:.2em}
+.place-marquee-meta {
+  display:grid;gap:.12em;font-size:clamp(9px,1.28cqw,18px);font-weight:650;
+  line-height:1.12;letter-spacing:0;font-variant-numeric:tabular-nums;
+}
+@keyframes place-marquee-scroll {to {transform:translateX(-50%)}}
+.place-hero:is([data-paused],[data-offscreen]) .place-marquee-track {animation-play-state:paused}
+.place-marquee-toggle {
+  min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#f3c3d7;font:inherit;
+  font-size:12px;white-space:nowrap;text-underline-offset:3px;position:relative;isolation:isolate;
+}
+#city[data-city="HZ"] .place-marquee-toggle {color:color-mix(in srgb,var(--primary) 40%,#fff)}
+.place-marquee-toggle::before {
+  content:"";position:absolute;inset:9px 0;z-index:-1;border-radius:inherit;
+  background:color-mix(in srgb,var(--primary) 23%,transparent);
+}
+.place-marquee-toggle:hover {text-decoration:underline}
+@media(prefers-reduced-motion:reduce){
+  .place-marquee-track {animation:none}
+  .place-marquee-toggle {display:none}
+}
+@media(max-width:700px){
+  .place-hero[data-composition="side"] {align-items:start}
+  .place-hero[data-composition="side"] img {mask-image:linear-gradient(to bottom,transparent 11%,#000 52%)}
+  .place-hero[data-composition="side"] .place-hero-text {align-self:start;max-width:none;padding:20px 4vw 0}
+}
+.place-sources {margin-top:clamp(32px,5vw,64px);padding-top:16px;border-top:1px solid #303030}
+#placeInfo {max-width:86ch;margin:0;color:#aaa;font-size:.8125rem;line-height:1.65;overflow-wrap:anywhere}
+#placeInfo a,.place-files a {text-decoration:underline;text-underline-offset:.19em}
+.place-cover-flight {position:fixed;inset:0;z-index:9997;pointer-events:none;overflow:hidden;background:#171717}
+.place-cover-flight img {position:absolute;inset:0 auto auto 0;max-width:none;transform-origin:top left}
+#city[data-view="place"] #archive {margin-top:clamp(24px,4vw,52px);padding-top:24px}
+.place-files {margin-top:30px}
+.place-files ul {padding-left:20px;overflow-wrap:anywhere}
+.place-files li + li {margin-top:8px}
+@media(max-width:700px) {
+  .mapstage {grid-template-columns:minmax(0,1fr);gap:12px}
+  .mapstage #roadmap {height:clamp(300px,48svh,420px);min-height:0}
+  .place-hero:not([data-composition="marquee"]) .place-hero-text {padding-bottom:12px}
+}
+@media(max-width:850px) {.place-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px) {.place-grid {grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(prefers-reduced-motion:reduce) {.place-caption {transition:none}}
+.map-location-list {display:block;min-width:0}
+#locationlist button {min-height:44px;padding-block:9px;line-height:1.4;overflow-wrap:anywhere}
+.material-slots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;margin-top:24px}
+.material-slot {min-width:0;border-top:1px solid #454545;padding-block:16px}
+.material-slot h3 {margin:0 0 12px;font-size:1rem;color:var(--primary,#c5c5c5)}
+.material-preview {min-height:115px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:12px;align-items:center}
+.material-preview:empty::before {content:'素材待补充';color:#999}
+.material-preview figure {margin:0;min-width:0}
+.material-preview img {display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#151515}
+.material-preview figcaption {font-size:.8rem;overflow-wrap:anywhere;margin-top:6px}
+.material-note {color:#aaa;font-size:.875rem;line-height:1.6}
+html {
+  --header-height:calc(max(30px,clamp(23px,3.35vw,43px)) + clamp(5px,.55vw,10px) + clamp(3px,.34vw,6px) + 1px);
+  scroll-padding-top:var(--header-height);
+}
+main {--page-gutter:4vw;padding-block-start:0;padding-inline:var(--page-gutter);overflow:clip}
+main>header {
+  position:sticky;top:0;z-index:20;background:#000;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  padding-block:clamp(5px,.55vw,10px) clamp(3px,.34vw,6px);
+  margin-inline:calc(-1 * var(--page-gutter));
+  padding-inline:var(--page-gutter);
+}
+main>header .logo {justify-self:start;font-size:clamp(23px,3.35vw,43px)}
+main>header>nav a {display:flex;align-items:center;min-height:30px}
+#home {scroll-margin-top:80px}
+#home {--ticket-diagonal-grain:repeating-linear-gradient(132deg,#0004 0 1px,transparent 1px 4px)}
+.home-hero {
+  display:flex;flex-direction:column;min-height:calc(100svh - var(--header-height));
+  padding-block-start:clamp(12px,1.6vw,26px);
+}
+.home-panorama {
+  width:100vw;
+  height:min(33.8vw,54svh);
+  margin-inline:calc(50% - 50vw);
+  overflow:hidden;
+}
+#sky103 {width:104vw;max-width:none;margin-inline:-2vw}
+.home-city-title {
+  container-type:inline-size;
+  width:min(94%,1580px,169svh);
+  display:grid;
+  justify-items:center;
+  gap:0;
+  position:relative;
+  margin:calc(-1 * clamp(7px,1.7vw,25px) + clamp(8px,1vw,16px)) auto clamp(16px,2vw,30px);
+  line-height:1;
+  font-weight:900;
+}
+.ticket-sign {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-block-start:auto;margin-inline:calc(-1 * var(--page-gutter) - 1px);
+  min-height:44px;padding:8px 16px;
+  border-block:1px solid #2e2e2e;color:#909090;text-align:center;
+  font-size:clamp(12px,1.05vw,15px);line-height:1.5;
+}
+.ticket-sign:hover {color:#b5b5b5}
+.ticket-sign:focus-visible {outline-offset:-3px}
+.flap-row {
+  --flap-gap:clamp(2px,1.02cqi,13px);
+  --flap-width:calc((100cqi - 7 * var(--flap-gap)) / 8);
+  --flap-height:calc(var(--flap-width)*1.04);
+  --letter-size:calc(var(--flap-width)*.985);
+  display:flex;
+  gap:var(--flap-gap);
+}
+.flap-row[lang="zh-CN"] {
+  --flap-width:clamp(22px,3.8cqi,46px);
+  --letter-size:calc(var(--flap-width)*.69);
+  margin-bottom:clamp(5px,.82cqi,11px);
+}
+.flap-tile {
+  display:block;
+  position:relative;
+  width:var(--flap-width);
+  height:var(--flap-height);
+  perspective:calc(var(--flap-width)*3.6);
+  font-size:var(--letter-size);
+}
+.flap-half {
+  position:absolute;
+  inset-inline:0;
+  height:50%;
+  display:block;
+  overflow:hidden;
+  backface-visibility:hidden;
+  background-image:var(--ticket-diagonal-grain);
+}
+.flap-top {
+  top:0;
+  border-radius:3px 3px 0 0;
+  background-color:#2d2e31;
+  transform-origin:50% 100%;
+}
+.flap-bottom {
+  bottom:0;
+  border-radius:0 0 3px 3px;
+  background-color:#26272a;
+  transform-origin:50% 0;
+}
+.flap-half > span {
+  position:absolute;
+  inset-inline:0;
+  height:var(--flap-height);
+  display:grid;
+  place-items:center;
+}
+.flap-top > span {top:0}
+.flap-bottom > span {bottom:0}
+.flap-half[data-ink="sh"] {color:#e72c81}
+.flap-half[data-ink="hz"] {color:#b9e83c}
+.flap-half[data-ink="neutral"] {color:#a3a3a3}
+.flap-incoming {visibility:hidden}
+.flap-tile::after {
+  content:"";
+  position:absolute;
+  inset:50% 0 auto;
+  z-index:2;
+  height:2px;
+  background:#000;
+  transform:translateY(-50%);
+  pointer-events:none;
+}
+.arrival-intro {position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;color:#999;overflow:hidden}
+.arrival-intro::backdrop {background:transparent}
+.arrival-cover {position:absolute;inset:0;display:grid;place-items:center;background:#000}
+.arrival-cover:focus {outline:none}
+.arrival-plane {
+  --airframe-base:#b9e83c;--airframe-shade:#8cb42a;--airframe-light:#cff66c;
+  --stripe-dark:#4b6719;--stripe-light:#e4ffa3;
+  position:absolute;inset:0 auto auto 0;z-index:2;width:calc(100vw + 100vh);transform-origin:0 0;visibility:hidden;pointer-events:none;
+}
+.airframe-base {stop-color:var(--airframe-base)}
+.airframe-shade {stop-color:var(--airframe-shade)}
+.airframe-light {stop-color:var(--airframe-light)}
+.airframe-stripe-dark {fill:var(--stripe-dark)}
+.airframe-stripe-light {fill:var(--stripe-light)}
+.airframe-ridge {stroke:var(--stripe-light)}
+body:has(.arrival-intro[open]) {overflow:hidden}
+#arrival-field {position:absolute;inset:0;width:100%;height:100%}
+.arrival-skip {
+  position:absolute;left:var(--skip-left);top:var(--skip-top);
+  width:calc(4 * var(--skip-cell));height:calc(2 * var(--skip-cell));
+  display:grid;place-items:center;padding:0;border:0;
+  color:#a9a9a9;background:#000;white-space:nowrap;
+  font-size:clamp(6px,calc(var(--skip-cell) * .72),16px);
+}
+.arrival-skip:hover {color:#fff;text-decoration:underline}
+.arrival-skip:focus-visible {outline-offset:-1px}
+
+
+/* Masthead, section labels and map itinerary */
+.logo {gap:.035em;letter-spacing:-.065em;padding-inline-end:.04em}
+main > header nav {justify-content:center;white-space:nowrap}
+.header-trip {
+  justify-self:end;display:grid;justify-items:end;gap:2px;
+  font-size:clamp(10px,1vw,14px);line-height:1.1;font-weight:700;
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.header-trip-label {color:#e72c81;letter-spacing:.07em}
+.header-trip-date {color:#b9e83c}
+@media(max-width:390px){
+  main > header {gap:5px}
+  main > header nav {font-size:11px;gap:8px}
+}
+@media(max-width:620px){
+  html {--header-height:calc(max(24px,clamp(23px,3.35vw,43px)) + 31px + clamp(5px,.55vw,10px) + clamp(3px,.34vw,6px))}
+  main > header {grid-template-columns:1fr 1fr;row-gap:0}
+  main > header nav {grid-row:2;grid-column:1/-1}
+}
+main > header nav a {color:#a9a9a9}
+main > header nav a:hover {color:#fff}
+.section-index {display:block;font-size:clamp(12px,1.12vw,16px);font-weight:700;letter-spacing:.07em;color:#aaa}
+.about-page {max-width:960px;margin-inline:auto;padding:clamp(36px,6vw,84px) 0 clamp(48px,8vw,100px)}
+.about-page .about-intro {display:block;border:0;padding:0}
+.about-intro h1 {margin:0 0 18px;color:#e3ded3;font-size:clamp(34px,5.4vw,76px);line-height:1.08}
+.about-intro p {max-width:70ch;margin:0;color:#c5c5c5;font-size:clamp(15px,1.35vw,19px);line-height:1.8}
+.about-page section {border-top:1px solid #454545;margin-top:clamp(28px,5vw,58px);padding-top:20px}
+.about-page h2 {margin:0 0 16px;color:#e3ded3;font-size:clamp(20px,2vw,30px)}
+.about-route,.about-goals {margin:0;line-height:1.75}
+.about-route > div {display:grid;grid-template-columns:12em minmax(0,1fr);gap:12px;padding:8px 0}
+.about-route dt {font-variant-numeric:tabular-nums;font-weight:700}
+.about-route dd {margin:0}
+.about-goals {padding-left:1.25em}
+.about-goals li + li {margin-top:10px}
+@media(max-width:600px){.about-route > div {grid-template-columns:1fr;gap:2px}}
+.tickethead {flex-direction:column;align-items:flex-start;gap:8px}
+/* Ticket Wallet proportions follow the four-state reference sheet. */
+.destination-layout {
+  --destination-gap:clamp(34px,6vw,104px);
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  align-items:center;gap:var(--destination-gap);
+}
+.wallet-stage {container-type:inline-size;min-width:0}
+#ticketgrid {
+  --wallet-width:min(100cqw,clamp(590px,57vw,760px));
+  --wallet-cover-width:70.16%;
+  --wallet-left-inset:var(--page-gutter);
+  --wallet-left-shift:2.7vw;
+  --wallet-open-shift:1.9vw;
+  --wallet-middle:calc((100cqw + var(--destination-gap) - var(--wallet-left-inset) - var(--wallet-width) * .7016) / 2);
+  --wallet-retreat:clamp(28px,4vw,72px);
+  display:block;position:relative;isolation:isolate;
+  width:var(--wallet-width);aspect-ratio:496/230;
+  translate:calc(var(--wallet-middle) - var(--wallet-left-shift)) 0;
+  transition:translate 430ms cubic-bezier(.22,.72,.26,1);
+}
+#ticketgrid:is([data-wallet="HZ"],[data-wallet="SH"]) {
+  translate:calc(max(0px,min(calc(var(--wallet-middle) - var(--wallet-retreat)),
+    calc(100cqw + var(--destination-gap) * .55 - var(--wallet-width) - var(--wallet-left-inset) / 2)))
+    - var(--wallet-left-shift) + var(--wallet-open-shift)) 0;
+}
+.destination-notes {min-width:0;max-width:35rem;line-height:1.6}
+.destination-route {margin:0}
+.destination-route > div {
+  display:grid;grid-template-columns:minmax(76px,max-content) minmax(0,1fr);
+  column-gap:clamp(14px,2vw,26px);padding-block:14px;border-top:1px solid #393939;
+}
+.destination-route dt {color:var(--route-ink);font-size:clamp(18px,2vw,25px);font-weight:700;line-height:1.1}
+.destination-route dd {margin:0;font-size:clamp(13px,1.2vw,16px);color:#c5c5c5}
+.destination-route .route-date {display:block;margin-bottom:3px;color:#aaa;font-size:12px;font-variant-numeric:tabular-nums}
+.destination-route .route-hangzhou {--route-ink:#b9e83c}
+.destination-route .route-shanghai {--route-ink:#e72c81}
+.destination-instructions {margin:0;padding-top:15px;border-top:1px solid #393939;color:#a9a9a9;font-size:13px}
+.destination-instructions strong {color:#e3ded3;font-weight:700}
+@media(max-width:760px){
+  .destination-layout {grid-template-columns:minmax(0,1fr);gap:24px}
+  #ticketgrid {--destination-gap:0px;--wallet-left-inset:0px;--wallet-left-shift:0px;--wallet-open-shift:0px}
+  .destination-notes {max-width:none}
+}
+#ticketgrid .wallet-ticket {
+  position:absolute;top:var(--ticket-top);left:var(--ticket-left);width:70.56%;
+  transform:rotate(var(--ticket-tilt));z-index:var(--ticket-layer);
+  transition:left 430ms cubic-bezier(.22,.72,.26,1),top 430ms cubic-bezier(.22,.72,.26,1),
+    transform 430ms cubic-bezier(.22,.72,.26,1);
+  pointer-events:none;
+}
+.wallet-ticket[data-city="HZ"] {--ticket-left:3.1%;--ticket-top:5.2%;--ticket-tilt:-.6deg;--ticket-layer:2}
+.wallet-ticket[data-city="SH"] {--ticket-left:5.1%;--ticket-top:8%;--ticket-tilt:1deg;--ticket-layer:1}
+#ticketgrid[data-wallet="HZ"] .wallet-ticket[data-city="HZ"] {--ticket-left:28.7%;--ticket-top:2.6%;--ticket-tilt:-1.6deg}
+#ticketgrid[data-wallet="HZ"] .wallet-ticket[data-city="SH"] {--ticket-left:20.1%;--ticket-top:11%;--ticket-tilt:1.5deg}
+#ticketgrid[data-wallet="SH"] .wallet-ticket[data-city="HZ"] {--ticket-left:6.8%;--ticket-top:3.3%;--ticket-tilt:-.8deg}
+#ticketgrid[data-wallet="SH"] .wallet-ticket[data-city="SH"] {--ticket-left:28.7%;--ticket-top:10.5%;--ticket-tilt:1.7deg}
+#ticketgrid .wallet-ticket svg {pointer-events:none}
+#ticketgrid .wallet-ticket .wallet-pick {
+  position:absolute;inset:0;width:100%;padding:0;background:transparent;border:0;
+  border-radius:clamp(5px,1vw,12px);pointer-events:auto;
+}
+#ticketgrid .wallet-ticket[inert] .wallet-pick {pointer-events:none}
+#ticketgrid .wallet-pick:focus-visible {outline:2px solid #fff;outline-offset:3px}
+.ticket-preview {
+  position:fixed;inset:0;z-index:9996;display:grid;place-items:center;
+}
+.ticket-preview[hidden] {display:none}
+.ticket-preview:focus {outline:none}
+.ticket-preview-shade {position:absolute;inset:0;background:rgba(13,13,16,.84)}
+.ticket-preview-card {
+  position:relative;width:min(80vw,68svh,680px);aspect-ratio:315/180;
+  filter:drop-shadow(0 16px 28px #0009);
+}
+.ticket-preview-card svg {display:block;width:100%;height:100%;overflow:visible}
+.ticket-preview-card .stub:focus-visible {outline:2px solid #000;outline-offset:-4px}
+@media(max-width:600px){.ticket-preview-card {width:min(88vw,76svh)}}
+
+#ticketgrid .wallet-cover {
+  position:absolute;inset:0 auto 0 0;width:var(--wallet-cover-width);z-index:3;padding:0;
+  border:1px solid #484949;border-radius:clamp(6px,1vw,13px);
+  background-color:#252629;
+  background-image:linear-gradient(154deg,#ffffff16 0%,#ffffff03 51%,#0003 100%),var(--ticket-diagonal-grain);
+  box-shadow:inset 0 1px 1px #ffffff26,inset 0 -3px 4px #0007,0 14px 38px #0007;
+  color:#d0c9ba;text-align:left;overflow:hidden;
+}
+.wallet-cover::before {
+  content:'';position:absolute;inset:7%;border:1px solid #eeeeee24;
+  border-radius:clamp(3px,.6vw,8px);pointer-events:none;
+}
+.wallet-cover::after {
+  content:'';position:absolute;inset:auto -8% -24% 34%;height:65%;
+  border-top:1px solid #ffffff28;transform:skewY(-28deg);
+  background:linear-gradient(172deg,#ffffff13,#ffffff03 42%,#0003);
+  pointer-events:none;
+}
+.wallet-imprint {position:absolute;inset:auto auto 16% 13%;z-index:1}
+.wallet-imprint strong {
+  display:block;font-size:clamp(13px,2.65vw,32px);line-height:1;letter-spacing:.03em;
+  color:#ded6c7;text-shadow:0 1px 1px #000;
+}
+.wallet-imprint small {
+  display:block;margin-top:.7em;font-size:clamp(7px,1vw,10px);letter-spacing:.14em;color:#aaa395;
+}
+#ticketgrid .wallet-cover:focus-visible {outline:2px solid currentColor;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#ticketgrid,#ticketgrid .wallet-ticket {transition:none}}
+.tickethead h2 {margin:0;color:#e3ded3;font-size:clamp(24px,3vw,48px);letter-spacing:0}
+.mapstage .mapinfo {border:0;border-inline-start:1px solid #454545}
+.mapstage .map-day {display:grid;grid-template-columns:4.7em minmax(0,1fr);column-gap:10px;padding-block:10px}
+.mapstage .map-day h3 {grid-column:1;grid-row:1;margin:0;padding-top:8px;color:#b8b8b8}
+#locationlist .map-day button {grid-column:2;border:0;border-inline-start:2px solid transparent;background:none;padding-inline:8px 2px}
+#locationlist .map-day button[aria-pressed=true] {border-inline-start-color:var(--primary)}
+#locationlist .map-day .locdot {display:none}
+#locationlist .map-day button:disabled .locdot {display:block}
+@media(max-width:800px) {.mapstage .mapinfo {border-inline-start:0;border-block-start:1px solid #454545}}
+</style><link rel="stylesheet" href="adaptive-cursor.css?v=20261130-photo-radius"><link rel="stylesheet" href="place-research.css?v=20261130-day-research"><link rel="stylesheet" href="daily-trivision.css?v=preview-close"></head><body><dialog class="arrival-intro" aria-label="双城考察开场"><div class="arrival-cover" tabindex="-1" autofocus><canvas id="arrival-field" aria-hidden="true"></canvas><button class="arrival-skip" type="button">跳过开场</button></div><svg class="arrival-plane" viewBox="0 0 320 260" fill="url(#arrival-airframe-ink)" aria-hidden="true"><defs><linearGradient id="arrival-airframe-ink" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="airframe-shade"/><stop offset=".42" class="airframe-base"/><stop offset=".51" class="airframe-light"/><stop offset=".58" class="airframe-base"/><stop offset="1" class="airframe-shade"/></linearGradient><clipPath id="arrival-livery"><use href="#arrival-plane-outline"/></clipPath></defs><path id="arrival-plane-outline" d="M160 7 C152 7 147 21 146 42 L144 83 Q144 88 138 92 L57 133 L11 151 L7 159 Q6 164 13 164 L140 128 L145 189 Q145 195 139 201 L108 225 Q105 228 107 234 L151 221 L155 246 Q160 254 165 246 L169 221 L213 234 Q215 228 212 225 L181 201 Q175 195 175 189 L180 128 L307 164 Q314 164 313 159 L309 151 L263 133 L182 92 Q176 88 176 83 L174 42 C173 21 168 7 160 7 Z"/><g clip-path="url(#arrival-livery)"><path class="airframe-stripe-dark" d="M29 122l14-4 34 50-14 5z M291 122l-14-4-34 50 14 5z"/><path class="airframe-stripe-light" d="M50 117l7-2 33 48-7 3z M270 117l-7-2-33 48 7 3z"/><path d="M156 29 Q154 109 157 214" fill="none" class="airframe-ridge" stroke-width="1.2" opacity=".72"/></g></svg></dialog><main><header><a class="logo" href="#home" aria-label="SHZ 首页"><b class="s">S</b><b class="h">H</b><b class="z">Z</b></a><nav aria-label="主导航"><a href="#hangzhou">Hangzhou · 杭州</a><a href="#shanghai">Shanghai · 上海</a><a href="#about">About · 关于</a></nav><div class="header-trip"><span class="header-trip-label">FIELD TRIP</span><span class="header-trip-date"><time datetime="2026-10-12">2026.10.12</time>–<time datetime="2026-10-21">10.21</time></span></div></header><div id="home"><div class="home-hero"><div class="home-panorama"><canvas id="sky103" width="1200" height="390" aria-label="双城半调景观"></canvas></div><h1 class="home-city-title" tabindex="-1" aria-label="杭州 Hangzhou / 上海 Shanghai"><span class="flap-row" lang="zh-CN" aria-hidden="true"><span class="flap-tile" data-sh="上" data-hz="杭"><span class="flap-half flap-top flap-next" data-ink="sh"><span>上</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>杭</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>杭</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>上</span></span></span><span class="flap-tile" data-sh="海" data-hz="州"><span class="flap-half flap-top flap-next" data-ink="sh"><span>海</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>州</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>州</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>海</span></span></span></span><span class="flap-row" lang="en" aria-hidden="true"><span class="flap-tile" data-sh="S" data-hz="H"><span class="flap-half flap-top flap-next" data-ink="sh"><span>S</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>H</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>H</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>S</span></span></span><span class="flap-tile" data-sh="H" data-hz="A"><span class="flap-half flap-top flap-next" data-ink="sh"><span>H</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>A</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>A</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>H</span></span></span><span class="flap-tile" data-sh="A" data-hz="N"><span class="flap-half flap-top flap-next" data-ink="sh"><span>A</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>N</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>N</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>A</span></span></span><span class="flap-tile" data-sh="N" data-hz="G"><span class="flap-half flap-top flap-next" data-ink="sh"><span>N</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>G</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>G</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>N</span></span></span><span class="flap-tile" data-sh="G" data-hz="Z"><span class="flap-half flap-top flap-next" data-ink="sh"><span>G</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>Z</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>Z</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>G</span></span></span><span class="flap-tile" data-sh="H" data-hz="H"><span class="flap-half flap-top flap-next" data-ink="sh"><span>H</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>H</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>H</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>H</span></span></span><span class="flap-tile" data-sh="A" data-hz="O"><span class="flap-half flap-top flap-next" data-ink="sh"><span>A</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>O</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>O</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>A</span></span></span><span class="flap-tile" data-sh="I" data-hz="U"><span class="flap-half flap-top flap-next" data-ink="sh"><span>I</span></span><span class="flap-half flap-bottom flap-current" data-ink="hz"><span>U</span></span><span class="flap-half flap-top flap-outgoing" data-ink="hz"><span>U</span></span><span class="flap-half flap-bottom flap-incoming" data-ink="sh"><span>I</span></span></span></span></h1><a class="ticket-sign" href="#destination-title"><span aria-hidden="true">↓</span><span>向下找票夹，选择目的地</span></a></div><!-- 01 双城门票：紧接首屏 -->
+<section class="destinations" aria-labelledby="destination-title">
+  <div class="tickethead"><small class="section-index">01 / DESTINATIONS</small><h2 id="destination-title" tabindex="-1">考察地点</h2></div>
+  <div class="destination-layout">
+    <div class="wallet-stage"><div class="tickets" id="ticketgrid"></div></div>
+    <aside class="destination-notes" aria-label="考察行程与票夹用法">
+      <dl class="destination-route" aria-label="代表地点">
+        <div class="route-hangzhou">
+          <dt>杭州</dt>
+          <dd><span class="route-date"><time datetime="2026-10-12">10.12</time>–<time datetime="2026-10-15">10.15</time></span>西溪蒋村集市、留下古街、中国美术学院象山校区、良渚文化村</dd>
+        </div>
+        <div class="route-shanghai">
+          <dt>上海</dt>
+          <dd><span class="route-date"><time datetime="2026-10-16">10.16</time>–<time datetime="2026-10-20">10.20</time></span>上海天文馆、复星艺术中心、西岸梦中心、上生新所、浦东美术馆</dd>
+        </div>
+      </dl>
+      <p class="destination-instructions"><strong>票夹用法</strong>　点击票夹切换城市。点露出的票抽出，撕下票根即可进入。点票外的暗处可放回。</p>
+    </aside>
+  </div>
+</section><!-- 02 考察概况与专业信息：位于门票之后 -->
+<section class="overview" id="overview"><div><small class="section-index">02 / OVERVIEW</small><h2>以设计为视角<br>阅读城市</h2></div><div><dl class="profile"><dt>学校</dt><dd>湖南农业大学</dd><dt>学院</dt><dd>风景园林与艺术设计学院</dd><dt>专业</dt><dd>视觉传达设计</dd><dt>考察地点</dt><dd>杭州、上海</dd><dt>考察主题</dt><dd>现代城市考察</dd><dt>考察时间</dt><dd>2026.10.12–10.21</dd></dl><p>以视觉传达设计的专业视角，观察城市文化、艺术空间、品牌传播与日常生活之间的联系，并将实地考察转化为设计研究与实践。</p><div class="route">杭州 → 上海<br>实地观察 / 视觉采集 / 分析比较 / 设计转译</div></div></section>
+<!-- 03 后续资料预留：暂不插入照片或未核实的表格 -->
+<section class="materials" id="materials"><small class="section-index">03 / MATERIALS</small><h2>考察资料</h2><div class="material-slots"><section class="material-slot"><h3>考察照片</h3><div class="material-preview" data-material="photos"></div><label class="photoUpload">添加照片<input type="file" accept="image/*" multiple></label></section><section class="material-slot"><h3>任务成果</h3><div class="material-preview" data-material="tasks"></div><label class="photoUpload">添加成果图<input type="file" accept="image/*" multiple></label></section><section class="material-slot"><h3>提取元素</h3><div class="material-preview" data-material="elements"></div><label class="photoUpload">添加元素图<input type="file" accept="image/*" multiple></label></section></div><p class="material-note">上传的图片可在本次打开网页期间预览。</p></section></div>
+<section id="about" class="about-page" aria-labelledby="aboutTitle" hidden>
+  <header class="about-intro">
+    <h1 id="aboutTitle" tabindex="-1">关于这次考察</h1>
+    <p>SHZ / TWO SIDES. 记录湖南农业大学视觉传达设计专业在杭州和上海的十天城市考察。网站从两座城市的考察地图进入，按日期回看每天走过的地点、现场看到的细节，以及这些观察怎样转化为设计思考。</p>
+  </header>
+  <section aria-labelledby="aboutRoute">
+    <h2 id="aboutRoute">十天怎么过</h2>
+    <dl class="about-route">
+      <div><dt>10.12–10.15　杭州</dt><dd>从西溪的集市和古街出发，走访之江的展馆、艺术社区和象山校区，再到良渚观察社区空间与民艺品牌，最后考察影视飓风所在园区的公共区域。</dd></div>
+      <div><dt>10.16–10.20　上海</dt><dd>转场后从上海天文馆开始，沿着展览、苏州河与西岸滨江的路线，观察展陈、公共空间与城市更新。之后走访社区、校园和公共文化场馆。</dd></div>
+      <div><dt>10.21　整理与返程</dt><dd>整理照片与现场记录，复盘前九天的考察，确认还需要核对的材料后返程。</dd></div>
+    </dl>
+  </section>
+  <section aria-labelledby="aboutGoals">
+    <h2 id="aboutGoals">考察目标</h2>
+    <ul class="about-goals">
+      <li><strong>看地方文化怎样被表达。</strong>观察集市招牌、非遗展陈和民艺包装怎样把地方知识传达给不同的人。</li>
+      <li><strong>看视觉设计怎样帮助人使用空间。</strong>比较市场、展馆与街区里的导视、展览信息和数字服务，记录人在什么位置需要读到什么。</li>
+      <li><strong>从案例中提取可用的设计方法。</strong>记录现场的文字、图形、色彩和媒介，再结合观看距离、行走路线与使用场景，比较两座城市的做法。</li>
+    </ul>
+  </section>
+</section><section id="city" hidden><div id="cityOverview"><button id="back" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg><span>返回首页</span></button><div class="city-heading" id="heading"><h1 id="cityTitle" class="city-title-row" tabindex="-1"><span lang="en"></span><span class="city-title-cn"></span></h1></div><p id="cityText"></p><section class="mapstage"><div id="roadmap" aria-label="城市真实道路地图"></div><aside class="mapinfo"><h2>城市考察地图</h2><p id="mapstatus" role="status">正在等待地图数据</p><nav class="map-location-list" aria-label="考察地点"><div id="locationlist"></div></nav><p id="locationdetail" aria-live="polite"></p><div class="map-foot"><button id="mapreset" type="button">返回市区地图</button><p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a></p></div></aside></section>
+<section id="cityPlaces" aria-labelledby="placeListTitle" hidden>
+  <h2 id="placeListTitle">每日专题</h2>
+  <div id="districtList"></div>
+</section>
+</div>
+<section id="placeView" aria-labelledby="placeTitle" hidden>
+  <a class="place-back" href="#hangzhou"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>返回杭州考察地图</a>
+  <div class="place-media place-hero">
+    <span class="place-placeholder" aria-hidden="true">地点封面待上传</span>
+    <img alt="" hidden>
+    <div class="place-marquee" aria-hidden="true" hidden></div>
+    <div class="trivision-stage" aria-hidden="true" hidden><div class="trivision-scene"></div></div>
+    <div class="place-hero-text"><h1 id="placeTitle" tabindex="-1"></h1><p id="placeDate"></p>
+      <div class="daily-hero-controls" role="group" aria-label="当日片头切换" hidden><button type="button" data-day-prev aria-label="上一个地点">←</button><span data-day-counter aria-live="polite"></span><button type="button" data-day-next aria-label="下一个地点">→</button></div>
+      <button class="place-marquee-toggle" type="button" hidden>暂停滚动</button></div>
+  </div>
+</section>
+<section class="place-research daily-day-content" id="dailyDayContent" hidden>
+  <section aria-labelledby="dailyPhotosTitle">
+    <div class="research-heading"><h2 id="dailyPhotosTitle">当日照片</h2><span><time></time> · <span id="dailyPhotoTotal"></span></span></div>
+    <div class="daily-photo-groups"></div>
+  </section>
+  <section class="research-block" aria-labelledby="dailyWorkTitle">
+    <div class="research-heading"><h2 id="dailyWorkTitle">当日活动</h2></div>
+    <form>
+      <div class="daily-work-grid">
+        <div class="daily-work-item"><label for="dailySummary">总结</label><textarea id="dailySummary" name="summary" rows="4" placeholder="记录当天的观察与结论"></textarea></div>
+        <div class="daily-work-item"><label for="dailyOrganization">整理</label><textarea id="dailyOrganization" name="organization" rows="4" placeholder="记录照片、现场文字和资料的整理情况"></textarea></div>
+        <div class="daily-work-item"><label for="dailyProduction">制作</label><textarea id="dailyProduction" name="production" rows="4" placeholder="记录已制作的图表、草图或成果"></textarea></div>
+      </div>
+      <div class="daily-work-actions"><button class="research-action" type="submit">保存当日记录</button><span class="research-caption" role="status"></span></div>
+    </form>
+    <figure class="daily-production-figure" hidden>
+      <button type="button"><img width="960" height="590" alt="" loading="lazy"></button>
+      <figcaption></figcaption>
+    </figure>
+  </section>
+</section>
+<section id="archive" class="place-research" aria-labelledby="dailyResearchTitle" tabindex="-1" hidden>
+  <div class="research-heading"><h2 id="dailyResearchTitle">当日考察任务</h2><span lang="en">FIELD RESEARCH</span></div>
+    <div class="research-reading daily-research-reading">
+      <section>
+        <div class="research-caption" lang="en">01 / RESEARCH OBJECTIVE</div>
+        <h3>考察目标</h3><p id="researchObjective"></p>
+      </section>
+      <section>
+        <div class="research-caption" lang="en">02 / OBSERVATION</div>
+        <h3>考察观察</h3><p id="researchObservation"></p>
+      </section>
+      <section>
+        <div class="research-caption" lang="en">03 / DESIGN INSIGHT</div>
+        <h3>设计思考</h3><p id="researchInsight"></p>
+      </section>
+    </div>
+  <details class="research-block research-disclosure" id="fieldTextArchive">
+    <summary><h2 class="research-heading">现场文字档案 <span lang="en">TEXT ARCHIVE</span></h2></summary>
+    <div class="research-records" id="fieldTextRecords"></div>
+    <form class="research-form" id="fieldTextForm">
+      <label class="research-wide">文字内容<textarea name="text" rows="3" required maxlength="3000"></textarea></label>
+      <label>类别<select name="category" required><option value="">选择类别</option></select></label>
+      <label>来源<input name="source" required maxlength="400"></label>
+      <label>对应照片<select name="photo"><option value="">暂不关联照片</option></select></label>
+      <label>备注<input name="note" maxlength="400"></label>
+      <button class="research-action" type="submit">添加记录</button><p id="fieldTextStatus" class="research-caption" role="status"></p>
+    </form>
+  </details>
+  <section class="research-block" id="specialResearch" aria-labelledby="specialResearchTitle" hidden>
+    <div class="research-heading"><h2 id="specialResearchTitle">专项研究</h2><span lang="en">SPECIAL RESEARCH</span></div>
+    <div id="specialResearchTasks"></div>
+  </section>
+  <div class="research-block" id="location-materials">
+    <div class="material-slots">
+      <section class="material-slot"><h3>任务成果</h3><div class="material-preview" data-material="tasks"></div><label class="photoUpload">添加成果图<input type="file" accept="image/*" multiple></label></section>
+      <section class="material-slot"><h3>提取元素</h3><div class="material-preview" data-material="elements"></div><label class="photoUpload">添加元素图<input type="file" accept="image/*" multiple></label></section>
+    </div>
+    <p class="material-note">上传的图片可在本次打开网页期间预览。</p>
+  </div>
+<section class="place-files" aria-labelledby="placeFilesTitle" hidden>
+  <h3 id="placeFilesTitle">考察文件</h3>
+  <label class="photoUpload">添加文件<input id="placeFileInput" type="file" multiple></label>
+  <ul id="placeFileList"></ul>
+  <p class="material-note">照片和文件保留至本次打开网页结束。</p>
+</section>
+<details class="place-sources"><summary>资料来源与地图范围</summary><ul id="placeInfo"></ul></details>
+</section></section></main><dialog id="productionPreview" class="production-preview" tabindex="-1" aria-labelledby="productionPreviewTitle">
+  <div class="production-preview-head"><h2 id="productionPreviewTitle"></h2><form method="dialog"><button type="submit" class="production-preview-close" aria-label="关闭大图"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
+  <img alt="" width="960" height="590">
+</dialog><script src="field-study-map.js?20261129-hangzhou-refine2"></script><script src="map-boundaries.js?20261128-sjtu-xuhui"></script><script src="adaptive-cursor.js?v=preview-layer"></script><script src="research-data.js?v=production-boards"></script><script src="field-photo-archive.js?v=20261130-dedupe"></script><script src="place-research.js?v=dated-daily-notes"></script><script src="daily-studies.js?v=dated-daily-notes"></script><script src="daily-trivision.js?v=4500ms"></script><script src="daily-content.js?v=preview-close"></script><script>
+'use strict';
+/* 02 固定画布、颜色、时钟 */
+const W=1200,H=390,GROUND=275,PINK='#E72C81',GREEN='#B9E83C',BLACK='#000000',DOT_STEP=7,HOLD=4.9,CYCLE=HOLD+2,WAVE=1.65,FLIP=.19;
+/* Red stores the source tone; green marks surfaces printed in the second ink. */
+function createCitySource(hz){
+  const canvas=document.createElement('canvas');
+  canvas.width=W;
+  canvas.height=H;
+  const g=canvas.getContext('2d');
+  function ink(tone,accent=false){
+    g.fillStyle=`rgb(${Math.round(tone)},${accent?255:0},0)`;
+  }
+  function rect(x,y,w,h,tone,accent=false){
+    ink(tone,accent);
+    g.fillRect(x,y,w,h);
+  }
+  function poly(vertices,tone,accent=false){
+    ink(tone,accent);
+    g.beginPath();
+    g.moveTo(...vertices[0]);
+    for(const vertex of vertices.slice(1))g.lineTo(...vertex);
+    g.closePath();
+    g.fill();
+  }
+  function arc(x,y,r,tone,accent=false,start=0,end=Math.PI*2){
+    ink(tone,accent);
+    g.beginPath();
+    g.arc(x,y,r,start,end);
+    g.closePath();
+    g.fill();
+  }
+  if(!hz){
+    for(let i=0;i<44;i++){
+      const x=i*28,h=20+Math.abs(Math.sin(i*4.1))*65;
+      rect(x,GROUND-h,23,h,90+i%3*30);
+      for(let y=GROUND-h+7;y<GROUND;y+=9)rect(x+4,y,14,2,220);
+    }
+    for(const [x,w,h] of [[140,55,94],[240,42,110],[580,50,138],[650,60,185],[735,65,230],[820,45,152],[920,65,108],[1050,50,95]]){
+      const top=GROUND-h;
+      const side=Math.round(w*.23);
+      poly([[x,GROUND],[x+4,top],[x+w-5,top-5],[x+w,GROUND]],165);
+      // The second ink follows the right return of each prism, from parapet to ground.
+      poly([[x+w-side,top-3],[x+w-5,top-5],[x+w,GROUND],[x+w-side,GROUND]],146,true);
+      for(let y=top+7;y<GROUND;y+=8)rect(x+8,y,w-side-12,2,230);
+    }
+  }else{
+    for(let i=0;i<4;i++){
+      const ridge=[[0,GROUND]];
+      for(let x=0;x<=W;x+=10)ridge.push([x,192+i*23-35*Math.sin(x*.006+i*.8)-12*Math.sin(x*.015+i)]);
+      ridge.push([W,GROUND]);
+      // The three distant ridges print in magenta; the nearest ridge stays green.
+      poly(ridge,70+i*32,i<3);
+    }
+    const trees=Array.from({length:85},(_,i)=>{
+      const r=9+Math.abs(Math.sin(i*3.7))*17;
+      return [i*15,GROUND-r,r];
+    });
+    for(const [i,[x,y,r]] of trees.entries()){
+      arc(x,y,r,105+i%3*22);
+    }
+    // Repeat the right-facing shadow on three separate groups along the shore.
+    for(const i of [11,13,15,35,37,39,64,66,68]){
+      const [x,y,r]=trees[i];
+      arc(x,y,r,150,true,-1.05,.96);
+    }
+    // The lakeside pavilion uses a continuous eave and regularly spaced bays.
+    rect(566,245,84,30,130);
+    rect(568,246,80,8,163,true);
+    for(let x=573;x<648;x+=14)rect(x,254,7,17,174,true);
+    poly([[550,246],[570,237],[581,226],[635,226],[649,237],[666,246]],213);
+  }
+
+  const data=g.getImageData(0,0,W,H).data;
+  for(let y=282;y<382;y+=3){
+    for(let x=0;x<W;x+=4){
+      const sy=Math.max(0,Math.floor(GROUND-(y-282)*1.9));
+      const sx=Math.max(0,Math.min(W-1,Math.round(x+Math.sin(y*.25)*8)));
+      const at=(sy*W+sx)*4;
+      if(data[at+3]&&Math.sin(x*.04+y*.8)>.1){
+        rect(x,y,4,2,data[at]*(1-(y-282)/120)*.8);
+      }
+    }
+  }
+  for(let i=0;i<80;i++)rect(i*173%W,285+i*37%90,15+i%9*8,1,35+i%4*12);
+  return g.getImageData(0,0,W,H).data;
+}
+/* 地标固定在网格中心列，所有实体行均为奇数宽。 */
+const sources=[createCitySource(false),createCitySource(true)],points=[];
+const towerRows=[
+  [[1,3,1],[4,11,1],[12,12,3],[13,15,5],[16,16,3],[17,21,3],[22,22,5],[23,24,7],[25,27,9],[28,29,7],[30,30,5],[31,38,3]],
+  [[7,10,1],[11,11,3],[12,12,5],[13,13,7],[14,15,5],[16,16,7],[17,17,9],[18,20,7],[21,21,9],[22,22,11],[23,25,9],[26,26,11],[27,27,13],[28,30,11],[31,31,13],[32,32,15],[33,36,13],[37,38,17]]
+];
+function towerSample(side,col,row){
+  const distance=Math.abs(col-[57,116][side]);
+  const spec=towerRows[side].find(([start,end])=>row>=start&&row<=end);
+  if(spec&&distance<=(spec[2]-1)/2)return .95;
+  if(!side&&row>=31&&row<=38){
+    const leg=3+Math.floor((row-31)/2);
+    if(distance===leg)return .8;
+  }
+  return 0;
+}
+function towerSecondInk(side,col,row){
+  const offset=Math.abs(col-(side===0?57:116));
+  if(side===0){
+    // Paired glass panels on the two spheres. Their rims and antenna stay solid.
+    return (row>=13&&row<=15&&offset===1)||
+      (row>=24&&row<=28&&(offset===1||offset===3&&row>=25&&row<=27));
+  }
+  // A pair of recessed bays underneath each bracketed roof, widening on lower floors.
+  const floor=[14,19,24,29,34].findIndex(start=>row===start||row===start+1);
+  return floor>=0&&offset===(floor<2?1:2);
+}
+// Repeat the same pair of colored window columns up selected Shanghai façades.
+const shanghaiWindowFaces=[[240,42,110],[735,65,230],[920,65,108],[1050,50,95]];
+function shanghaiWindowInk(x,y,row){
+  return shanghaiWindowFaces.some(([left,width,height])=>{
+    const bay=Math.floor((x-left-7)/DOT_STEP);
+    return x>=left+7&&x<left+width*.75&&y>=GROUND-height+7&&y<=GROUND&&
+      (bay%4===1||(bay%4===3&&row%3!==0));
+  });
+}
+for(let row=0,y=4;y<H;row++,y+=DOT_STEP)for(let col=0,x=4;x<W;col++,x+=DOT_STEP){
+  const k=(y*W+x)*4;
+  const towers=sources.map((_,side)=>towerSample(side,col,row));
+  const values=sources.map((d,side)=>Math.max(d[k+3]?d[k]/255:0,towers[side]));
+  if(values[0]||values[1]){
+    const accents=sources.map((d,side)=>{
+      if(y>GROUND)return 'reflection';
+      if(towers[side]>0)return towerSecondInk(side,col,row)?'window':null;
+      if(side===0&&shanghaiWindowInk(x,y,row))return 'window';
+      return d[k+1]>127?'surface':null;
+    });
+    // A small stagger for the flip only. Ink is fixed by the drawing above.
+    const stagger=((col+2*row)%5)/4;
+    points.push({x,y,values,delay:(x/W)*.96+.04*stagger,accents});
+  }
+}
+/* 06 机械翻面：统一时钟 */const clamp=v=>Math.max(0,Math.min(1,v));function getPhase(t,delay,duration=FLIP){return clamp((t%CYCLE-HOLD-delay*WAVE)/duration)}function getSide(t,q){const s=1-Math.floor(t/CYCLE)%2;return q<.5?s:1-s}function getScale(q){return .22+.78*Math.abs(Math.cos(Math.PI*q))}
+// Clip the sky as a solid silhouette, including the gaps inside the halftone.
+const skyProfiles=[0,1].map(side=>{
+  const top=Array(Math.ceil(W/DOT_STEP)).fill(GROUND-DOT_STEP);
+  for(const {x,y,values} of points){
+    if(y<=GROUND&&values[side]>=.09){
+      const column=Math.floor(x/DOT_STEP);
+      top[column]=Math.min(top[column],y-DOT_STEP*.68);
+    }
+  }
+  return top.map((height,i)=>Math.min(height,top[i-1]??height,top[i+1]??height));
+});
+function skyClip(profile){
+  const path=new Path2D();
+  path.moveTo(0,0);
+  for(const [column,top] of profile.entries()){
+    path.lineTo(column*DOT_STEP,top);
+    path.lineTo(Math.min(W,(column+1)*DOT_STEP),top);
+  }
+  path.lineTo(W,0);
+  path.closePath();
+  return path;
+}
+const skyClips=skyProfiles.map(skyClip);
+const skyText=['SH','HZ'].map(city=>Array.from({length:3},(_,row)=>
+  fieldStudyMap[city]
+    .filter((_,i)=>i%3===row)
+    .map(record=>record.name.replace(/（[^）]*）/g,''))
+    .join('　　')+'　　'
+));
+const smoothSky=t=>{const u=clamp(t);return u*u*(3-2*u)};
+const skyFlipEnd=HOLD+WAVE+FLIP;
+function skyTransitionProfile(outgoing,incoming,phase){
+  return skyProfiles[outgoing].map((top,column)=>{
+    const next=skyProfiles[incoming][column];
+    const protectedHeight=Math.min(top,next);
+    // Start closing before the first incoming dot and open after the last outgoing dot.
+    const first=HOLD+FLIP/2+WAVE*.96*Math.max(0,(column-1)*DOT_STEP)/W;
+    const last=HOLD+FLIP/2+WAVE*(.96*Math.min(W,(column+2)*DOT_STEP)/W+.04);
+    const close=smoothSky((phase-Math.max(HOLD,first-.28))/Math.min(.28,first-HOLD));
+    const release=smoothSky((phase-last)/Math.min(.28,skyFlipEnd-last));
+    return top+(protectedHeight-top)*close+(next-protectedHeight)*release;
+  });
+}
+function drawSkyText(ctx,t,scrollTime){
+  const phase=t%CYCLE;
+  const outgoing=getSide(t,0),incoming=1-outgoing;
+  const flipping=phase>=HOLD&&phase<skyFlipEnd;
+  const progress=clamp((phase-HOLD)/(skyFlipEnd-HOLD));
+  const side=progress<.5?outgoing:incoming;
+  const opacity=flipping?smoothSky(Math.abs(2*progress-1)):1;
+  if(opacity<.002)return;
+  ctx.save();
+  ctx.clip(flipping?skyClip(skyTransitionProfile(outgoing,incoming,phase)):skyClips[side]);
+  ctx.fillStyle=side?GREEN:PINK;
+  const compact=ctx.canvas.clientWidth<640;
+  const sizes=compact?[80,66]:[62,54,48];
+  const baselines=compact?[75,148]:[59,115,166];
+  for(const [row,size] of sizes.entries()){
+    const text=skyText[side][row];
+    ctx.globalAlpha=[.24,.16,.095][row]*opacity;
+    ctx.font='700 '+size+'px "PingFang SC", "Microsoft YaHei", Arial, sans-serif';
+    const span=ctx.measureText(text).width;
+    const motion=(scrollTime*[19,14,17][row]+row*260)%span;
+    const left=row%2?motion-span:-motion;
+    for(let x=left;x<W;x+=span)ctx.fillText(text,x,baselines[row]);
+  }
+  ctx.restore();
+}
+const stillSkyline=[null,null];
+function drawSkyline(ctx,t,scrollTime){
+  ctx.fillStyle=BLACK;
+  ctx.fillRect(0,0,W,H);
+  drawSkyText(ctx,t,scrollTime);
+  if(t%CYCLE<HOLD){
+    const side=getSide(t,0);
+    const {width,height}=ctx.canvas;
+    let layer=stillSkyline[side];
+    if(!layer||layer.width!==width||layer.height!==height){
+      layer=document.createElement('canvas');
+      layer.width=width;
+      layer.height=height;
+      const dots=layer.getContext('2d');
+      dots.setTransform(width/W,0,0,height/H,0,0);
+      drawSkylineDots(dots,t);
+      stillSkyline[side]=layer;
+    }
+    ctx.drawImage(layer,0,0,W,H);
+    return;
+  }
+  drawSkylineDots(ctx,t);
+}
+function drawSkylineDots(ctx,t){
+  for(const dot of points){
+    const phase=getPhase(t,dot.delay);
+    const side=getSide(t,phase);
+    const value=dot.values[side];
+    if(value<.09)continue;
+    const reflection=dot.y>GROUND;
+    const tone=Math.pow(value,.74);
+    const radius=reflection?.55+1.7*tone:.7+2.25*tone;
+    const depth=reflection?Math.max(.12,.58-(dot.y-GROUND)*.004):.43+.57*tone;
+    ctx.save();
+    ctx.translate(dot.x,dot.y);
+    ctx.rotate(-Math.PI/4);
+    ctx.scale(1,getScale(phase));
+    const accent=dot.accents[side];
+    // Reflections and geometric shadow bands reinforce the color blocks at a lower intensity.
+    const inkOpacity=accent==='window'?.84:accent==='surface'?(side===0?.52:.76):
+      accent==='reflection'?(side===0?.86:.94):1;
+    ctx.globalAlpha=depth*inkOpacity;
+    ctx.fillStyle=side!==Number(Boolean(accent))?GREEN:PINK;
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+/* 08 首页底部票夹指引 */
+const ticketSign=document.querySelector('.ticket-sign');
+ticketSign.addEventListener('click',event=>{
+  event.preventDefault();
+  const title=document.getElementById('destination-title');
+  title.focus({preventScroll:true});
+  title.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+});
+/* 09 独立门票SVG：315×180，分界235，13个圆孔 */const tickets=[{name:'HANGZHOU',cn:'杭州',short:'HZ',color:GREEN},{name:'SHANGHAI',cn:'上海',short:'SH',color:PINK}];function createTicket(c,i,maskId="ticketMask"+i){const holes=Array.from({length:13},(_,j)=>`<circle cx="235" cy="${35+j*15}" r="4.6" fill="black"/>`).join('');return `<svg viewBox="5 35 315 180" aria-label="${c.cn}门票" data-cursor-bg="${c.short==='HZ'?'lime':'magenta'}"><defs><mask id="${maskId}"><rect width="350" height="260" fill="white"/>${holes}</mask></defs><g mask="url(#${maskId})"><path d="M15 35 H235 V215 H15 Q5 215 5 205 V45 Q5 35 15 35 Z" fill="${c.color}"/><g fill="#000"><text x="17" y="60" font-size="9" font-weight="700">SHZ / FIELD TRIP 2026</text><path d="M17 74 H221" stroke="#000" stroke-width=".7"/><text x="17" y="96" font-size="9">DESTINATION / 目的地</text><text x="14" y="130" font-size="30" font-weight="900" letter-spacing="-1.6">${c.name}</text><text x="17" y="153" font-size="15" font-weight="700">${c.cn}</text><text x="17" y="195" font-size="8">TWO CITIES. TWO PERSPECTIVES.</text></g></g><g class="bridges"></g><g class="stub" tabindex="0" role="button" aria-label="撕下${c.cn}票根"><g mask="url(#${maskId})"><path d="M235 35 H310 Q320 35 320 45 V205 Q320 215 310 215 H235 Z" fill="${c.color}"/><g fill="#000" text-anchor="middle"><text x="277" y="60" font-size="8">TICKET 0${i+1}</text><text x="277" y="130" font-size="36" font-weight="900">${c.short}</text><text x="277" y="155" font-size="10">↗ TEAR ↘</text></g></g></g></svg>`}
+/* 10 上下斜撕、纸桥、回弹、断开 */const reduced=matchMedia('(prefers-reduced-motion: reduce)');function bindTicket(svg,city,onArrival){const stub=svg.querySelector('.stub'),bridges=svg.querySelector('.bridges');let dragging=false,detached=false,sx=0,sy=0,dx=0,dy=0,rot=0,raf=0;const PX=235,PY=125;function render(x,y,r){dx=x;dy=y;rot=r;stub.setAttribute('transform',`translate(${x} ${y}) rotate(${r} ${PX} ${PY})`);const a=r*Math.PI/180;let paths='';for(let j=0;j<12;j++){const yy=42.5+j*15,ey=PY+(yy-PY)*Math.cos(a)+y,ex=PX-(yy-PY)*Math.sin(a)+x,d=Math.hypot(ex-PX,ey-yy);if(d<.3||d>21)continue;const mx=(PX+ex)/2,my=(yy+ey)/2;paths+=`<path d="M234 ${yy-2.8} Q${mx} ${my-2} ${ex+1} ${ey-2.8} L${ex+1} ${ey+2.8} Q${mx} ${my+2} 234 ${yy+2.8} Z" fill="${city.color}"/>`}bridges.innerHTML=paths}function restore(){cancelAnimationFrame(raf);if(reduced.matches){render(0,0,0);return}const x=dx,y=dy,r=rot,start=performance.now();function tick(now){const t=(now-start)/1000,f=Math.exp(-11*t)*Math.cos(15*t);if(t<.65){render(x*f,y*f,r*f);raf=requestAnimationFrame(tick)}else render(0,0,0)}raf=requestAnimationFrame(tick)}function tear(){if(detached)return;detached=true;dragging=false;adaptiveCursor?.endDrag();bridges.replaceChildren();onArrival(city,svg,stub)}stub.addEventListener('pointerdown',e=>{if(detached)return;cancelAnimationFrame(raf);dragging=true;sx=e.clientX;sy=e.clientY;stub.setPointerCapture(e.pointerId);adaptiveCursor?.beginDrag(e,'ticket');e.preventDefault()});stub.addEventListener('pointermove',e=>{if(!dragging)return;const k=315/svg.getBoundingClientRect().width,x=(e.clientX-sx)*k,y=(e.clientY-sy)*k,v=Math.max(-40,Math.min(40,y*.65));render(Math.max(0,Math.min(22,x*.55+Math.abs(v)*.22)),v,Math.max(-20,Math.min(20,v*.45)));if(Math.abs(y)>58&&Math.abs(y)>Math.abs(x)*.45)tear()});for(const event of ['pointerup','pointercancel','lostpointercapture'])stub.addEventListener(event,()=>{if(dragging){dragging=false;restore()}});stub.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tear()}});return()=>{cancelAnimationFrame(raf);detached=false;dragging=false;render(0,0,0)}}
+/* 11 城市路由与原票据转场 */
+const home=document.getElementById('home'),cityPage=document.getElementById('city'),grid=document.getElementById('ticketgrid');
+let ticketArrival=null,returnTicket=null;
+const walletCover=document.createElement('button');
+walletCover.type='button';
+walletCover.className='wallet-cover';
+walletCover.innerHTML='<span class="wallet-imprint"><strong>FIELD TRIP</strong><small>SHZ / TWO SIDES.</small></span>';
+const walletTickets=tickets.map((city,index)=>{
+  const wrapper=document.createElement('div');
+  wrapper.className='wallet-ticket';
+  wrapper.dataset.city=city.short;
+  wrapper.innerHTML=createTicket(city,index);
+  wrapper.firstElementChild.setAttribute('aria-hidden','true');
+  wrapper.querySelector('.stub').removeAttribute('tabindex');
+  const pick=document.createElement('button');
+  pick.type='button';
+  pick.className='wallet-pick';
+  pick.setAttribute('aria-label','抽出'+city.cn+'门票');
+  pick.addEventListener('click',event=>openTicketPreview(city,index,wrapper,pick,event.detail===0));
+  wrapper.append(pick);
+  grid.append(wrapper);
+  return wrapper;
+});
+grid.append(walletCover);
+function setWallet(selection){
+  grid.dataset.wallet=selection;
+  for(const ticket of walletTickets){
+    ticket.inert=!selection;
+  }
+  walletCover.setAttribute('aria-expanded',String(Boolean(selection)));
+  walletCover.setAttribute('aria-label',selection==='HZ'?'杭州票已伸出，切换到上海票':
+    selection==='SH'?'上海票已伸出，切换到杭州票':'打开票夹，伸出杭州票');
+}
+setWallet('');
+walletCover.addEventListener('click',()=>setWallet(grid.dataset.wallet==='HZ'?'SH':'HZ'));
+document.addEventListener('click',event=>{
+  if(!ticketPreview&&grid.dataset.wallet&&!previewLayer.contains(event.target)&&!event.target.closest('#ticketgrid :is(.wallet-cover,.wallet-pick)'))setWallet('');
+});
+grid.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&grid.dataset.wallet){
+    setWallet('');
+    walletCover.focus();
+  }
+});
+
+const previewLayer=document.createElement('div');
+previewLayer.className='ticket-preview';
+previewLayer.hidden=true;
+previewLayer.setAttribute('role','dialog');
+previewLayer.setAttribute('aria-modal','true');
+previewLayer.innerHTML='<div class="ticket-preview-shade"></div><div class="ticket-preview-card"></div>';
+document.body.append(previewLayer);
+const previewCard=previewLayer.querySelector('.ticket-preview-card');
+const previewShade=previewLayer.querySelector('.ticket-preview-shade');
+const pageMain=home.closest('main');
+let ticketPreview=null;
+
+function previewTransform(from,to){
+  return `translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) scale(${from.width/to.width})`;
+}
+function openTicketPreview(city,index,source,trigger,keyboard){
+  if(ticketPreview||ticketArrival)return;
+  const start=source.getBoundingClientRect();
+  ticketPreview={source,trigger,motion:null,closing:false};
+  previewLayer.setAttribute('aria-label',city.cn+'门票');
+  previewCard.innerHTML=createTicket(city,index,'previewTicketMask');
+  const svg=previewCard.firstElementChild;
+  bindTicket(svg,city,onCityArrival);
+  previewLayer.hidden=false;
+  source.style.visibility='hidden';
+  pageMain.inert=true;
+  const stub=svg.querySelector('.stub');
+  previewLayer.tabIndex=-1;
+  previewLayer.focus({preventScroll:true});
+  if(reduced.matches){
+    if(keyboard)stub.focus({preventScroll:true});
+    return;
+  }
+  previewCard.inert=true;
+  const state=ticketPreview;
+  const target=previewCard.getBoundingClientRect();
+  state.motion=previewCard.animate([
+    {transform:previewTransform(start,target),clipPath:'inset(0 0 0 60%)'},
+    {transform:'none',clipPath:'inset(0)'}
+  ],{duration:470,easing:'cubic-bezier(.2,.74,.24,1)'});
+  previewShade.animate([{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});
+  state.motion.finished.then(()=>{
+    if(ticketPreview!==state||state.closing)return;
+    previewCard.inert=false;
+    if(keyboard)stub.focus({preventScroll:true});
+  },()=>{});
+}
+
+function clearTicketPreview(focus=false){
+  if(!ticketPreview)return;
+  const {source,trigger,motion}=ticketPreview;
+  ticketPreview=null;
+  motion?.cancel();
+  previewShade.getAnimations().forEach(animation=>animation.cancel());
+  source.style.removeProperty('visibility');
+  previewLayer.hidden=true;
+  previewCard.inert=false;
+  previewCard.replaceChildren();
+  pageMain.inert=false;
+  if(focus)trigger.focus({preventScroll:true});
+}
+function closeTicketPreview(){
+  const state=ticketPreview;
+  if(!state||state.closing||ticketArrival)return;
+  if(reduced.matches){clearTicketPreview(true);return}
+  state.closing=true;
+  previewCard.inert=true;
+  const current=getComputedStyle(previewCard).transform;
+  const clip=getComputedStyle(previewCard).clipPath;
+  state.motion?.cancel();
+  const target=previewCard.getBoundingClientRect();
+  const destination=state.source.getBoundingClientRect();
+  state.motion=previewCard.animate([
+    {transform:current,clipPath:clip==='none'?'inset(0)':clip},
+    {transform:previewTransform(destination,target),clipPath:'inset(0 0 0 60%)'}
+  ],{duration:380,easing:'cubic-bezier(.45,0,.32,1)',fill:'forwards'});
+  const shadeOpacity=getComputedStyle(previewShade).opacity;
+  previewShade.getAnimations().forEach(animation=>animation.cancel());
+  previewShade.animate([{opacity:shadeOpacity},{opacity:0}],{duration:380,fill:'forwards'});
+  state.motion.finished.then(()=>{if(ticketPreview===state)clearTicketPreview(true)},()=>{});
+}
+previewLayer.addEventListener('click',event=>{
+  if(!previewCard.contains(event.target))closeTicketPreview();
+});
+previewLayer.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeTicketPreview()}
+  if(event.key==='Tab'){
+    event.preventDefault();
+    (previewCard.inert?previewLayer:previewCard.querySelector('.stub')).focus({preventScroll:true});
+  }
+});
+function ticketOverlay(svg,box,id,part){
+  const layer=document.createElement('div');
+  layer.className='ticketflight'+(part==='.stub'?' stub-jump':'');
+  layer.setAttribute('aria-hidden','true');
+  layer.style.cssText=`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+  const copy=svg.cloneNode(true);
+  const artwork=copy.querySelector(part);
+  for(const child of [...copy.children]){
+    if(child!==artwork&&child.localName!=='defs')child.remove();
+  }
+  copy.querySelector('mask').id=id;
+  const masked=artwork.matches('[mask]')?artwork:artwork.querySelector('[mask]');
+  masked.setAttribute('mask',`url(#${id})`);
+  artwork.removeAttribute('tabindex');
+  artwork.removeAttribute('role');
+  if(part!=='.stub')copy.setAttribute('viewBox','5 35 230 180');
+  layer.append(copy);
+  document.body.append(layer);
+  return layer;
+}
+function onCityArrival(c,svg,stub){
+  if(ticketArrival)return;
+  const to='#'+c.name.toLowerCase();
+  returnTicket=c;
+  if(reduced.matches){
+    location.hash=to;
+    return;
+  }
+  const from=location.hash;
+  const box=svg.getBoundingClientRect();
+  const stubBox=stub.getBoundingClientRect();
+  const bodyWidth=box.width*230/315;
+  const jump=ticketOverlay(svg,box,'jumpMask','.stub');
+  const body=ticketOverlay(svg,{left:box.left,top:box.top,width:bodyWidth,height:box.height},'flightMask','g[mask]');
+  svg.style.visibility='hidden';
+
+  const rise=Math.min(132,Math.max(24,stubBox.top-20));
+  const stubMotion=jump.animate([
+    {transform:'translate(0,0) rotate(0)',opacity:1},
+    {transform:`translate(12px,-${rise}px) rotate(-11deg)`,opacity:1,offset:.70},
+    {transform:`translate(16px,-${rise+10}px) rotate(-14deg)`,opacity:0}
+  ],{duration:285,easing:'cubic-bezier(.18,.7,.25,1)',fill:'both'});
+  stubMotion.finished.then(()=>jump.remove(),()=>{});
+
+  const centerX=(innerWidth-bodyWidth)/2-box.left;
+  const centerY=(innerHeight-box.height)/2-box.top;
+  const radius=Math.hypot(bodyWidth,box.height)/2;
+  // The rotated ticket must clear the viewport with its whole bounding circle.
+  const exitY=innerHeight-box.top-box.height/2+radius+20;
+  const flight=body.animate([
+    {transform:'translate(0,0) rotate(0)',easing:'cubic-bezier(.19,.72,.31,1)'},
+    {transform:`translate(${centerX}px,${centerY}px) rotate(-3deg)`,offset:.40,easing:'cubic-bezier(.48,0,.78,.57)'},
+    {transform:`translate(${centerX+24}px,${exitY}px) rotate(11deg)`}
+  ],{delay:90,duration:530,fill:'both'});
+  let checkFrame=0;
+  const arrival={
+    to,
+    committed:false,
+    entered:false,
+    finished:false,
+    cancel(){
+      cancelAnimationFrame(checkFrame);
+      stubMotion.cancel();
+      flight.cancel();
+      jump.remove();
+      body.remove();
+      svg.style.removeProperty('visibility');
+    }
+  };
+  ticketArrival=arrival;
+  function handoff(){
+    if(location.hash!==from||ticketArrival!==arrival)return;
+    arrival.committed=true;
+    location.hash=to;
+  }
+  function checkExit(){
+    if(location.hash!==from||ticketArrival!==arrival)return;
+    const progress=flight.effect.getComputedTiming().progress;
+    if(reduced.matches||(progress>=.58&&body.getBoundingClientRect().top>=innerHeight-Math.min(96,box.height*.35))){
+      handoff();
+    }else checkFrame=requestAnimationFrame(checkExit);
+  }
+  checkFrame=requestAnimationFrame(checkExit);
+  flight.finished.then(()=>{
+    arrival.finished=true;
+    cancelAnimationFrame(checkFrame);
+    if(!arrival.committed)handoff();
+    body.remove();
+    jump.remove();
+    svg.style.removeProperty('visibility');
+    if(ticketArrival===arrival&&arrival.entered)ticketArrival=null;
+  },()=>{});
+}
+const heading=document.getElementById('heading');
+const cityTitle=document.getElementById('cityTitle');
+const cityTitleMetrics=document.createElement('canvas').getContext('2d');
+function setCityTitle(city){
+  const english=city.name+'.';
+  for(const [word,text] of [[cityTitle.firstElementChild,english],[cityTitle.lastElementChild,city.cn]]){
+    if(word.textContent===text)continue;
+    word.replaceChildren(...Array.from(text,character=>{
+      const glyph=document.createElement('span');
+      glyph.className='city-title-glyph';
+      glyph.dataset.glyph=character;
+      glyph.textContent=character;
+      return glyph;
+    }));
+  }
+  if(!cityTitleMetrics||cityOverview.hidden)return;
+  const measure=(element,text)=>{
+    const {fontFamily,fontWeight}=getComputedStyle(element);
+    cityTitleMetrics.font=`${fontWeight} 100px ${fontFamily}`;
+    return cityTitleMetrics.measureText(text);
+  };
+  const latin=measure(cityTitle.firstElementChild,english);
+  const chinese=measure(cityTitle.lastElementChild,city.cn);
+  const latinHeight=latin.actualBoundingBoxAscent+latin.actualBoundingBoxDescent;
+  const chineseHeight=chinese.actualBoundingBoxAscent+chinese.actualBoundingBoxDescent;
+  if(!(latinHeight>0&&chineseHeight>0))return;
+  // Match painted heights and tops on the alphabetic baseline, including the stroke.
+  const stroke=1.8;
+  const scale=latinHeight/(chineseHeight+stroke);
+  const shift=((chinese.actualBoundingBoxAscent+stroke/2)*scale-latin.actualBoundingBoxAscent)/(100*scale);
+  const combinedWidth=latin.width-5.5*english.length+(chinese.width+stroke)*scale;
+  heading.style.setProperty('--city-cn-scale',scale+'em');
+  heading.style.setProperty('--city-cn-shift',shift+'em');
+  heading.style.setProperty('--city-title-fit',Math.min(13,9600/combinedWidth)+'cqw');
+}
+const cityOverview=document.getElementById('cityOverview');
+const placeView=document.getElementById('placeView');
+const placeHero=placeView.querySelector('.place-hero');
+const placeMarquee=placeHero.querySelector('.place-marquee');
+const marqueeToggle=placeHero.querySelector('.place-marquee-toggle');
+marqueeToggle.addEventListener('click',()=>{
+  const paused=placeHero.toggleAttribute('data-paused');
+  marqueeToggle.textContent=paused?'继续滚动':'暂停滚动';
+  dailyHero.updateClock();
+});
+new IntersectionObserver(([entry])=>{
+  placeHero.toggleAttribute('data-offscreen',!entry.isIntersecting);
+}).observe(placeHero);
+const marqueeTrackObserver=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    if(!contentRect.width)continue;
+    const fontSize=parseFloat(getComputedStyle(target).fontSize);
+    // A loop advances by half the track. Keep speed independent of title length.
+    const pixelsPerSecond=fontSize*.28;
+    target.style.setProperty('--marquee-duration',contentRect.width/2/pixelsPerSecond+'s');
+  }
+});
+function renderPlaceMarquee(record,city,placeMarquee){
+  const live=placeMarquee===document.querySelector('#placeView > .place-hero > .place-marquee');
+  placeMarquee.hidden=!record;
+  if(live)marqueeToggle.hidden=!record;
+  if(!record||placeMarquee.dataset.title===record.slug)return;
+  placeMarquee.dataset.title=record.slug;
+  const {name,date,district,address}=record;
+  const marqueeName=name.replace(/（[^）]*）|\([^)]*\)/g,'').replace(/\s+/g,' ').trim()||name;
+  if(live)marqueeTrackObserver.disconnect();
+  const rows=Array.from({length:4},()=>{
+    const row=document.createElement('div');
+    row.className='place-marquee-row';
+    const track=document.createElement('div');
+    track.className='place-marquee-track';
+    const copy=document.createElement('div');
+    copy.className='place-marquee-copy';
+    for(let i=0;i<3;i++){
+      const word=document.createElement('span');
+      word.textContent=marqueeName;
+      const meta=document.createElement('span');
+      meta.className='place-marquee-meta';
+      if(date){
+        const stamp=document.createElement('time');
+        stamp.dateTime='2026-'+date.replace('.','-');
+        stamp.textContent=stamp.dateTime.replaceAll('-','.');
+        meta.append(stamp);
+      }
+      for(const text of [district,address||city.cn+'市'].filter(Boolean)){
+        const line=document.createElement('span');
+        line.textContent=text;
+        meta.append(line);
+      }
+      copy.append(word,meta);
+    }
+    track.append(copy,copy.cloneNode(true));
+    if(live)marqueeTrackObserver.observe(track);
+    row.append(track);
+    return row;
+  });
+  placeMarquee.replaceChildren(...rows);
+}
+const cityPlaces=document.getElementById('cityPlaces');
+const placeTitle=document.getElementById('placeTitle');
+const archive=document.getElementById('archive');
+let placeReturn=null,rangeToShow=null;
+let stopCoverFlight;
+function coverFrame(media){
+  const img=media?.querySelector('img');
+  if(!img||img.hidden||!img.naturalWidth)return null;
+  const box=img.getBoundingClientRect();
+  if(!box.width||box.bottom<=0||box.top>=innerHeight)return null;
+  const {objectFit,objectPosition}=getComputedStyle(img);
+  const resize=objectFit==='contain'?Math.min:Math.max;
+  const scale=resize(box.width/img.naturalWidth,box.height/img.naturalHeight);
+  const [x,y]=objectPosition.split(' ').map(value=>parseFloat(value)/100);
+  const left=box.left+(box.width-img.naturalWidth*scale)*x;
+  const top=box.top+(box.height-img.naturalHeight*scale)*y;
+  return {img,scale,left,top,clip:`inset(${box.top}px ${innerWidth-box.right}px ${innerHeight-box.bottom}px ${box.left}px)`};
+}
+function animatePlaceCover(from,target){
+  if(reduced.matches||!from)return;
+  const to=coverFrame(target);
+  if(!to||from.img.src!==to.img.src){
+    target.animate([{transform:'scale(.9)',opacity:.5},{transform:'scale(1)',opacity:1}],
+      {duration:400,easing:'cubic-bezier(.25,.7,.2,1)'});
+    return;
+  }
+  const flight=document.createElement('div');
+  flight.className='place-cover-flight';
+  flight.setAttribute('aria-hidden','true');
+  const image=new Image(from.img.naturalWidth,from.img.naturalHeight);
+  image.src=from.img.src;
+  image.alt='';
+  flight.append(image);
+  document.body.append(flight);
+  const transform=frame=>`translate(${frame.left}px,${frame.top}px) scale(${frame.scale})`;
+  const timing={duration:500,easing:'cubic-bezier(.25,.7,.2,1)',fill:'both'};
+  const scene=flight.animate([
+    {clipPath:from.clip,opacity:1},{opacity:1,offset:.76},{clipPath:to.clip,opacity:0},
+  ],timing);
+  const picture=image.animate([{transform:transform(from)},{transform:transform(to)}],timing);
+  const reveal=target.animate([{opacity:0},{opacity:0,offset:.72},{opacity:1}],timing);
+  function cleanup(){
+    flight.remove();
+    for(const animation of [scene,picture,reveal])animation.cancel();
+    if(stopCoverFlight===cleanup)stopCoverFlight=null;
+  }
+  stopCoverFlight=cleanup;
+  scene.finished.then(cleanup,cleanup);
+}
+function route(focusCity=false){
+  clearTicketPreview();
+  stopCoverFlight?.();
+  dailyHero.close();
+  const hash=location.hash.slice(1);
+  const [citySlug,segment,requestedStop]=hash.split('/');
+  const c=tickets.find(ticket=>ticket.name.toLowerCase()===citySlug);
+  const directDay=c&&dailyStudies[c.short].find(day=>day.id===segment);
+  const day=directDay||(c&&dailyDayFor(c.short,segment));
+  const isPlace=Boolean(day);
+  const validRequested=directDay&&requestedStop&&dailyDayFor(c.short,requestedStop)===day;
+  const initial=isPlace?dailyFace(c.short,validRequested?requestedStop:directDay?day.stops[0]:segment):null;
+  const previousView=cityPage.hidden?null:cityPage.dataset.view;
+  const previousCity=cityPage.dataset.city;
+  if(previousCity!==c?.short)placeReturn=null;
+  const returning=Boolean(c&&previousCity===c.short&&previousView==='place'&&!isPlace);
+  const hero=placeView.querySelector('.place-hero');
+  const cardMedia=dayId=>cityPlaces.querySelector(`.place-card[data-day="${dayId}"] .place-media`);
+  const from=!reduced.matches&&(returning&&placeReturn?coverFrame(hero):
+    isPlace&&!validRequested&&previousCity===c.short&&previousView==='overview'?coverFrame(cardMedia(day.id)):null);
+  if(isPlace&&previousCity===c.short&&previousView==='overview'){
+    placeReturn={scroll:window.scrollY,focus:document.activeElement,dayId:day.id};
+  }
+  const enteringByTicket=ticketArrival?.committed&&!ticketArrival.entered&&ticketArrival.to===location.hash;
+  if(ticketArrival){
+    if(enteringByTicket&&!reduced.matches){
+      ticketArrival.entered=true;
+      if(ticketArrival.finished)ticketArrival=null;
+    }else{
+      ticketArrival.cancel();
+      ticketArrival=null;
+    }
+  }
+  cityPage.getAnimations().forEach(animation=>animation.cancel());
+  const aboutPage=document.getElementById('about');
+  const showAbout=hash==='about';
+  home.hidden=Boolean(c)||showAbout;
+  aboutPage.hidden=!showAbout;
+  cityPage.hidden=!c;
+  if(c){
+    cityPage.dataset.city=c.short;
+    cityPage.dataset.view=isPlace?'place':'overview';
+    cityOverview.hidden=isPlace;
+    placeView.hidden=!isPlace;
+    cityPlaces.hidden=isPlace;
+    archive.hidden=true;
+    dailyContent.root.hidden=!isPlace;
+    document.querySelector('.place-files').hidden=!isPlace;
+    cityPage.style.setProperty('--primary',c.color);
+    cityPage.style.setProperty('--accent',c.short==='SH'||isPlace?GREEN:PINK);
+    setCityTitle(c);
+    document.getElementById('cityText').textContent='城市考察档案';
+    const arrivalMotion=enteringByTicket&&!reduced.matches?cityPage.animate(
+      [{transform:'translateY(100dvh)'},{transform:'translateY(0)'}],
+      {duration:440,easing:'cubic-bezier(.25,.72,.26,1)'}
+    ):null;
+    if(isPlace){
+      if(mapCity?.short!==c.short)clearMap();
+      showPlace(c,initial.index,initial);
+      const faces=day.stops.map(slug=>dailyFace(c.short,slug));
+      const start=faces.findIndex(face=>face.slug===initial.slug);
+      dailyHero.open(start<0?[initial]:faces,Math.max(0,start));
+      dailyContent.open(c.short,day,index=>photosForPlace(c.short,index));
+      showDayArchive(c,day);
+      window.scrollTo(0,0);
+      if(validRequested){
+        archive.scrollIntoView({block:'start',behavior:'instant'});
+        if(focusCity)archive.focus({preventScroll:true});
+      }else{
+        if(focusCity)placeTitle.focus({preventScroll:true});
+        animatePlaceCover(from,hero);
+      }
+    }else{
+      renderPlaceCards(c);
+      if(mapCity?.short!==c.short || previousView!=='place')showMap(c,arrivalMotion);
+      else if(cityMap){
+        cityMap.resize();
+        resetMap();
+        revealCityRange();
+      }
+      window.scrollTo(0,returning?placeReturn?.scroll||0:0);
+      if(focusCity){
+        const origin=returning?placeReturn?.focus:null;
+        (origin&&cityOverview.contains(origin)?origin:cityTitle).focus({preventScroll:true});
+      }
+      if(returning&&placeReturn)animatePlaceCover(from,cardMedia(placeReturn.dayId));
+      placeReturn=null;
+    }
+  }else{
+    clearMap();
+    placeReturn=null;
+    rangeToShow=null;
+    setWallet('');
+    if(showAbout){
+      window.scrollTo(0,0);
+      if(focusCity)document.getElementById('aboutTitle').focus({preventScroll:true});
+    }
+    else if(returnTicket)grid.scrollIntoView({block:'center'});
+    else window.scrollTo(0,0);
+    returnTicket=null;
+  }
+}
+document.getElementById('back').onclick=()=>{location.hash='home'};
+window.addEventListener('hashchange',()=>route(true));
+const locations=fieldStudyMap;
+const cityPath=city=>'#'+city.name.toLowerCase();
+function applyPlaceCover(media,city,index,record=locations[city][index]){
+  const siteCover=sitePhoto(city,index);
+  const hero=media.classList.contains('place-hero');
+  const cover=(hero?siteCover?.heroUrl:null)||siteCover?.coverUrl||siteCover?.url||photoArchive[city+':'+index]?.[0]?.url||locations[city][index].cover;
+  const image=media.querySelector('img');
+  image.hidden=!cover;
+  const preserveCutout=hero&&siteCover?.heroUrl&&locations[city][index].slug!=='astronomy-museum';
+  image.style.objectPosition=preserveCutout?'50% 100%':siteCover?.[hero?'hero':'card']||'50% 50%';
+  const fit=hero&&siteCover?.heroUrl?null:siteCover?.fit;
+  image.style.objectFit=fit||'';
+  if(hero){
+    const marquee=Boolean(siteCover&&(city==='SH'||siteCover.panorama));
+    renderPlaceMarquee(marquee?record:null,tickets.find(ticket=>ticket.short===city),media.querySelector('.place-marquee'));
+    media.dataset.fit=fit||'cover';
+    if(marquee)media.dataset.composition='marquee';
+    else if(siteCover?.composition)media.dataset.composition=siteCover.composition;
+    else delete media.dataset.composition;
+    if(marquee&&siteCover.heroUrl)media.dataset.cutout=locations[city][index].slug;
+    else delete media.dataset.cutout;
+    media.toggleAttribute('data-panorama',marquee&&Boolean(siteCover.panorama));
+    media.style.setProperty('--hero-scale',marquee&&siteCover.heroScale||'1');
+    media.style.backgroundImage=!marquee&&cover&&fit==='contain'?`url("${cover}")`:'';
+  }
+  if(cover){
+    if(image.getAttribute('src')!==cover)image.src=cover;
+  }else image.removeAttribute('src');
+  media.querySelector('.place-placeholder').hidden=Boolean(cover);
+}
+const districtList=document.getElementById('districtList');
+function fitPlaceCaptions(){
+  if(!districtList.clientWidth)return;
+  const titles=[...districtList.querySelectorAll('.place-caption strong')];
+  for(const title of titles)title.style.removeProperty('--caption-fit');
+  const sizes=titles.map(title=>{
+    const caption=title.parentElement;
+    const {paddingLeft,paddingRight}=getComputedStyle(caption);
+    const available=caption.clientWidth-parseFloat(paddingLeft)-parseFloat(paddingRight);
+    const width=title.getBoundingClientRect().width;
+    return width>available?parseFloat(getComputedStyle(title).fontSize)*(available-1)/width:null;
+  });
+  titles.forEach((title,i)=>{
+    if(sizes[i]!==null)title.style.setProperty('--caption-fit',sizes[i]+'px');
+  });
+}
+new ResizeObserver(fitPlaceCaptions).observe(districtList);
+function renderPlaceCards(city){
+  if(districtList.dataset.city===city.short)return;
+  districtList.replaceChildren();
+  districtList.dataset.city=city.short;
+  const grid=document.createElement('div');
+  grid.className='place-grid daily-grid';
+  for(const day of dailyStudies[city.short]){
+    const card=document.createElement('a');
+    card.className='place-card';
+    card.href=cityPath(city)+'/'+day.id;
+    card.dataset.day=day.id;
+    card.innerHTML='<span class="place-media" aria-hidden="true"><span class="place-placeholder">地点封面待上传</span><img alt="" loading="lazy" hidden><span class="place-caption"><strong></strong><span></span></span></span><span class="place-label"><strong class="day-number"></strong><span class="day-details"><time></time><span class="day-stop-names"></span></span></span>';
+    const date='2026.'+day.date;
+    card.querySelector('.day-number').textContent=dayLabel(day);
+    card.querySelector('time').textContent=date;
+    card.querySelector('time').dateTime=date.replaceAll('.','-');
+    card.querySelector('.day-stop-names').textContent=day.stops.map(slug=>dailyStopNames[slug]||dailyFace(city.short,slug).record.name).join('、');
+    const [month,dayOfMonth]=day.date.split('.').map(Number);
+    card.querySelector('.place-caption strong').textContent=dayLabel(day)+' / 2026年'+month+'月'+dayOfMonth+'日';
+    card.querySelector('.place-caption span').textContent=dailyAreaLabel(city.short,day);
+    applyPlaceCover(card.querySelector('.place-media'),city.short,dailyFace(city.short,day.stops[0]).index);
+    grid.append(card);
+  }
+  districtList.append(grid);
+  fitPlaceCaptions();
+}
+
+const mapPins=Object.fromEntries(Object.entries(locations).map(([city,records])=>[
+  city,Object.fromEntries(records.flatMap((record,i)=>record.point?[[i,record.point]]:[]))
+]));
+const mapView=document.getElementById('roadmap');
+const mapStatus=document.getElementById('mapstatus');
+const locationList=document.getElementById('locationlist');
+const locationDetail=document.getElementById('locationdetail');
+const MAP_HINT='选择地点，在地图上查看位置和范围。';
+let cityMap,mapLibrary,mapGeneration=0,mapCity,selectedPin=-1;
+const pinButtons=new Map();
+function clearMap(){
+  mapGeneration++;
+  cityMap?.remove();
+  cityMap=null;
+  mapCity=null;
+  pinButtons.clear();
+}
+function mapStyle(city){
+  const outline=city.short==='HZ'?PINK:GREEN;
+  return {version:8,sources:{
+    osm:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
+    selection:{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+  },layers:[
+    {id:'ground',type:'background',paint:{'background-color':BLACK}},
+    {id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':city.short==='HZ'?'#1b2408':'#230b17'}},
+    {id:'roads',type:'line',source:'osm','source-layer':'transportation',
+      paint:{'line-color':city.color,'line-width':['interpolate',['linear'],['zoom'],8,.6,12,1.25,16,2.4],
+        'line-opacity':['match',['get','class'],['motorway','trunk','primary'],.92,['secondary','tertiary'],.58,.31]}},
+    {id:'selection-fill',type:'fill',source:'selection',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':outline,'fill-opacity':.22}},
+    {id:'selection-outline',type:'line',source:'selection',filter:['!=',['get','schematic'],true],
+      layout:{'line-join':'round','line-cap':'round'},
+      paint:{'line-color':outline,'line-width':['case',['==',['get','connectedRoute'],true],6,2.5]}},
+    {id:'selection-study',type:'line',source:'selection',filter:['==',['get','schematic'],true],
+      layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':outline,'line-width':3,'line-dasharray':[2,1.4]}}
+  ]};
+}
+function loadMapLibrary(){
+  if(mapLibrary)return mapLibrary;
+  const base='https://unpkg.com/maplibre-gl@6.16.0/dist/';
+  const css=document.createElement('link');
+  css.rel='stylesheet';
+  css.href=base+'maplibre-gl.css';
+  document.head.append(css);
+  mapLibrary=import(base+'maplibre-gl.mjs').catch(error=>{
+    mapLibrary=null;
+    css.remove();
+    throw error;
+  });
+  return mapLibrary;
+}
+async function showMap(city,arrivalMotion){
+  clearMap();
+  const generation=mapGeneration;
+  mapCity=city;
+  selectedPin=-1;
+  document.getElementById('archive').hidden=true;
+  locationDetail.textContent=MAP_HINT;
+  const pins=mapPins[city.short];
+  const markers=new Map();
+  for(const [id,point] of Object.entries(pins)){
+    const key=point.join(',');
+    if(!markers.has(key))markers.set(key,{point,ids:[]});
+    markers.get(key).ids.push(Number(id));
+  }
+  const count=markers.size;
+  locationList.replaceChildren();
+  const dates=new Map();
+  locations[city.short].forEach((record,i)=>{
+    const {name,date}=record;
+    if(!dates.has(date)){
+      const day=document.createElement('section');
+      day.className='map-day';
+      const title=document.createElement('h3');
+      if(date){
+        const [month,dayOfMonth]=date.split('.');
+        const time=document.createElement('time');
+        time.dateTime='2026-'+date.replace('.','-');
+        time.textContent=Number(month)+'月'+Number(dayOfMonth)+'日';
+        title.append(time);
+      }else title.textContent='日期待确认';
+      day.append(title);
+      locationList.append(day);
+      dates.set(date,day);
+    }
+    const item=document.createElement('button');
+    const dot=document.createElement('span');
+    const label=document.createElement('span');
+    dot.className='locdot';
+    dot.setAttribute('aria-hidden','true');
+    dot.textContent=pins[i]?'●':'○';
+    label.textContent=name+(pins[i]?'':' · 定位待核');
+    item.disabled=!pins[i];
+    item.append(dot,label);
+    item.type='button';
+    item.dataset.index=i;
+    item.setAttribute('aria-pressed','false');
+    item.onclick=()=>{
+      selectLocation(i);
+      if(!cityMap)return;
+      const bounds=mapView.getBoundingClientRect();
+      if(bounds.bottom<innerHeight*.55||bounds.top>innerHeight*.55){
+        mapView.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
+      }
+    };
+    dates.get(date).append(item);
+  });
+  mapStatus.textContent='正在加载真实路网 · 已收录 '+count+' 个点位';
+  try{
+    // Construct the WebGL map after the page entrance to avoid competing with the ticket.
+    if(arrivalMotion)await arrivalMotion.finished.catch(()=>{});
+    if(generation!==mapGeneration)return;
+    const lib=await loadMapLibrary();
+    if(generation!==mapGeneration)return;
+    const map=new lib.Map({container:mapView,style:mapStyle(city),center:Object.values(pins)[0].slice(0,2),
+      zoom:10,minZoom:7,maxZoom:17,scrollZoom:false,attributionControl:false});
+    cityMap=map;
+    for(const {point,ids} of markers.values()){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='map-pin';
+      const name=ids.map(id=>locations[city.short][id].name).join(' / ');
+      button.setAttribute('aria-label',name);
+      button.setAttribute('aria-pressed','false');
+      button.onclick=()=>selectLocation(ids.includes(selectedPin)?selectedPin:ids[0]);
+      const caption=document.createElement('span');
+      caption.textContent=name;
+      caption.setAttribute('aria-hidden','true');
+      button.append(caption);
+      new lib.Marker({element:button}).setLngLat(point).addTo(map);
+      for(const id of ids)pinButtons.set(id,button);
+    }
+    if(selectedPin>=0)selectLocation(selectedPin);
+    else resetMap();
+    let failed=false;
+    map.on('error',()=>{
+      failed=true;
+      if(generation===mapGeneration)mapStatus.textContent='部分路网未加载 · '+count+' 个点位';
+    });
+    map.on('load',()=>{
+      if(generation===mapGeneration){
+        revealCityRange();
+        drawSelection(currentBoundary());
+      }
+      if(!failed&&generation===mapGeneration)mapStatus.textContent='真实路网 · '+count+' 个考察点位';
+    });
+  }catch{
+    if(generation===mapGeneration){
+      mapStatus.textContent='底图暂不可用 · 地点档案可在下方打开';
+    }
+  }
+}
+function revealCityRange(){
+  if(rangeToShow?.city!==mapCity.short||cityOverview.hidden||!cityMap?.getSource('selection'))return;
+  const {index}=rangeToShow;
+  rangeToShow=null;
+  selectLocation(index);
+}
+function currentBoundary(){
+  return boundaryFor(mapCity.short,selectedPin);
+}
+function boundaryFor(city,index){
+  if(city==='HZ'&&index===2)return liuxiaStreet;
+  if(city==='HZ'&&index===10)return naturalDesignBuilding;
+  const key=city+':'+index;
+  return studyAreaUpdates[key]||fieldStudyBoundaries[key];
+}
+const naturalDesignBuilding={
+  ...fieldStudyBoundaries['HZ:9'],
+  kind:'大屋顶参考建筑轮廓',
+  reference:'https://ori.hangzhou.com.cn/ornews/content/2024-10/16/content_8800489.htm',
+  note:'公开报道可核实自然造物曾在玉鸟集 A2 活动；本次考察的品牌空间仍待确认。'
+};
+const liuxiaStreet={
+  name:'留下大街',kind:'地图记录街段（实际走访起止待确认）',source:'way/1415410521',
+  geometry:{"type":"LineString","coordinates":[[120.052166,30.2451514],[120.0521871,30.2458918],[120.0521646,30.2463892],[120.0520703,30.2469038],[120.0519511,30.2474582],[120.0518931,30.2476853]]}
+};
+function selectionFeatures(boundary){
+  if(!boundary)return [];
+  const features=[{type:'Feature',properties:{schematic:Boolean(boundary.schematic)},geometry:boundary.geometry}];
+  if(boundary.connectedRoute){
+    features.push({type:'Feature',properties:{connectedRoute:true},geometry:boundary.connectedRoute});
+  }
+  return features;
+}
+function drawSelection(boundary){
+  cityMap?.getSource('selection')?.setData({
+    type:'FeatureCollection',
+    features:selectionFeatures(boundary)
+  });
+}
+function focusBoundary(boundary,point){
+  const rings=selectionFeatures(boundary).flatMap(({geometry})=>{
+    if(geometry.type==='LineString')return [geometry.coordinates];
+    if(geometry.type==='Polygon')return [geometry.coordinates[0]];
+    return geometry.coordinates.map(polygon=>polygon[0]);
+  });
+  const bounds=[[Infinity,Infinity],[-Infinity,-Infinity]];
+  for(const ring of rings){
+    for(const [lon,lat] of ring){
+      bounds[0][0]=Math.min(bounds[0][0],lon);
+      bounds[0][1]=Math.min(bounds[0][1],lat);
+      bounds[1][0]=Math.max(bounds[1][0],lon);
+      bounds[1][1]=Math.max(bounds[1][1],lat);
+    }
+  }
+  bounds[0][0]=Math.min(bounds[0][0],point[0]);
+  bounds[0][1]=Math.min(bounds[0][1],point[1]);
+  bounds[1][0]=Math.max(bounds[1][0],point[0]);
+  bounds[1][1]=Math.max(bounds[1][1],point[1]);
+  cityMap?.fitBounds(bounds,{padding:Math.min(48,Math.round(mapView.clientHeight*.14)),maxZoom:boundary.maxZoom??16,duration:reduced.matches?0:420});
+}
+function selectLocation(i){
+  selectedPin=i;
+  const city=mapCity.short;
+  const pin=mapPins[city][i];
+  const boundary=currentBoundary();
+  const record=locations[city][i];
+  drawSelection(boundary);
+  locationDetail.textContent=record.name+(boundary?' · '+boundary.kind:'');
+  for(const button of locationList.querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(Number(button.dataset.index)===i));
+  }
+  for(const button of new Set(pinButtons.values()))button.setAttribute('aria-pressed',String(button===pinButtons.get(i)));
+  if(boundary&&pin)focusBoundary(boundary,pin);
+  else if(pin)cityMap?.easeTo({center:pin,zoom:15,duration:reduced.matches?0:420});
+}
+function renderLocationInfo(target,{note,source,reference},pin,boundary){
+  target.textContent='';
+  function appendPart(part){
+    if(target.textContent)target.append(' · ');
+    target.append(part);
+  }
+  if(note)appendPart(note);
+  if(reference){
+    const link=document.createElement('a');
+    link.href=reference;
+    link.textContent='查阅官方资料';
+    appendPart(link);
+  }
+  if(pin){
+    const link=document.createElement('a');
+    const [lon,lat]=pin;
+    link.href=source?`https://www.openstreetmap.org/${source}`:
+      `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
+    link.textContent=source?'查看地图记录':'查看坐标';
+    appendPart(link);
+    if(boundary){
+      const outlineLink=document.createElement('a');
+      outlineLink.href=boundary.source?'https://www.openstreetmap.org/'+boundary.source:boundary.reference;
+      outlineLink.textContent=boundary.name+' · '+boundary.kind;
+      appendPart(outlineLink);
+      if(boundary.note)target.append('。'+boundary.note);
+      if(boundary.source&&boundary.reference){
+        const referenceLink=document.createElement('a');
+        referenceLink.href=boundary.reference;
+        referenceLink.textContent='查阅地点来源';
+        appendPart(referenceLink);
+      }
+    }else{
+      appendPart('暂无可核实的范围轮廓');
+    }
+  }
+}
+function resetMap({animate=false}={}){
+  selectedPin=-1;
+  drawSelection();
+  for(const button of pinButtons.values())button.setAttribute('aria-pressed','false');
+  for(const button of locationList.querySelectorAll('button'))button.setAttribute('aria-pressed','false');
+  locationDetail.textContent=MAP_HINT;
+  if(!cityMap)return;
+  const pins=Object.values(mapPins[mapCity.short]);
+  const lon=pins.map(pin=>pin[0]),lat=pins.map(pin=>pin[1]);
+  cityMap.fitBounds([[Math.min(...lon),Math.min(...lat)],[Math.max(...lon),Math.max(...lat)]],
+    {padding:34,maxZoom:12,linear:true,duration:animate&&!reduced.matches?650:0});
+}
+document.getElementById('mapreset').onclick=()=>resetMap({animate:true});
+/* 15 每地点独立照片组，站内照片和本次上传一同显示。 */
+const photoArchive={};let archiveKey='';
+function sitePhoto(city,index){
+  const record=locations[city]?.[index];
+  const photo=record&&fieldStudyPhotos[record.slug];
+  if(!photo)return undefined;
+  const dir='assets/places/';
+  return {...photo,id:'reference',url:dir+(photo.photoFile||record.slug+'.jpg'),coverUrl:photo.coverFile?dir+photo.coverFile:null,heroUrl:photo.heroFile?dir+photo.heroFile:null,
+    caption:photo.credit?'参考照片 · '+photo.credit:record.name};
+}
+function photosForPlace(city,index){
+  const record=locations[city]?.[index];
+  const reference=sitePhoto(city,index);
+  const imported=Array.from({length:importedPhotoCounts[record?.slug]||0},(_,position)=>{
+    const number=String(position+1).padStart(2,'0');
+    const frame=importedVideoFrames[record.slug]?.[position+1];
+    return {
+      id:'field-'+number,
+      url:'assets/archive/'+record.slug+'/'+number+'.jpg',
+      alt:record.name+(frame?'视频截帧':'照片 '+number),
+      caption:frame?'视频截帧 · '+frame:'考察照片 '+number,
+      source:frame?'视频截帧 · '+frame:'用户提供的考察照片'
+    };
+  });
+  const uploads=photoArchive[city+':'+index]||[];
+  const duplicates=duplicateAlbumPhotoIds[record?.slug]||[];
+  return [...imported,...(reference?[reference]:[]),...uploads]
+    .filter(photo=>!duplicates.includes(photo.id));
+}
+const placeResearch=new PlaceResearch(document.getElementById('archive'));
+const placeFiles=new Map();
+const placeFileInput=document.getElementById('placeFileInput');
+const placeFileList=document.getElementById('placeFileList');
+function showPlace(city,index,face){
+  const record=locations[city.short][index];
+  const back=placeView.querySelector('.place-back');
+  back.href=cityPath(city);
+  back.lastChild.textContent='返回'+city.cn+'考察地图';
+  placeTitle.textContent=face.record.name;
+  const date=record.date?'2026.'+record.date:'日期待确认';
+  document.getElementById('placeDate').textContent=record.district+' / '+date;
+  applyPlaceCover(placeHero,city.short,index,face.record);
+}
+function showDayArchive(city,day){
+  archiveKey=city.short+':'+day.id;
+  archive.hidden=false;
+  const indexes=dailyContent.stops.map(stop=>stop.index);
+  const records=indexes.map(index=>locations[city.short][index]);
+  placeResearch.setDay(day,records,dailyContent.photos);
+  const detail=document.getElementById('placeInfo');
+  detail.replaceChildren();
+  for(const [i,record] of records.entries()){
+    const item=document.createElement('li');
+    const index=indexes[i];
+    const boundary=boundaryFor(city.short,index);
+    renderLocationInfo(item,record,record.point,boundary);
+    if(!item.childNodes.length&&!boundary)continue;
+    item.prepend(record.name+' · ');
+    if(boundary){
+      const link=document.createElement('a');
+      link.href=cityPath(city);
+      link.textContent='在地图查看范围';
+      link.onclick=()=>{
+        rangeToShow={city:city.short,index};
+        placeReturn=null;
+      };
+      item.append(' · ',link);
+    }
+    detail.append(item);
+  }
+  placeFileInput.value='';
+  renderPlaceFiles();
+  renderLocationMaterials();
+}
+function renderPlaceFiles(){
+  placeFileList.replaceChildren();
+  for(const file of placeFiles.get(archiveKey)||[]){
+    const item=document.createElement('li');
+    const link=document.createElement('a');
+    link.href=file.url;
+    link.download=file.name;
+    link.textContent=file.name;
+    item.append(link);
+    placeFileList.append(item);
+  }
+}
+placeFileInput.addEventListener('change',()=>{
+  const files=placeFiles.get(archiveKey)||[];
+  for(const file of placeFileInput.files)files.push({url:URL.createObjectURL(file),name:file.name});
+  placeFiles.set(archiveKey,files);
+  placeFileInput.value='';
+  renderPlaceFiles();
+});
+function addDailyPhotos(index,files){
+  const city=cityPage.dataset.city;
+  const key=city+':'+index;
+  const photos=photoArchive[key]||(photoArchive[key]=[]);
+  for(const file of files){
+    if(!file.type.startsWith('image/'))continue;
+    photos.push({id:'upload-'+(photos.length+1),url:URL.createObjectURL(file),name:file.name,caption:file.name,alt:file.name});
+  }
+  dailyContent.renderPhotos(stopIndex=>photosForPlace(city,stopIndex));
+  placeResearch.setPhotoOptions(dailyContent.photos);
+}
+
+/* 本地素材按首页或考察日期、素材类型分组，供当前会话预览。 */
+const uploadedMaterials=new Map();
+const locationMaterials=document.getElementById('location-materials');
+function materialKey(panel){
+  const scope=locationMaterials.contains(panel)?archiveKey:'home';
+  return scope+':'+panel.dataset.material;
+}
+function renderMaterial(panel){
+  panel.replaceChildren();
+  for(const item of uploadedMaterials.get(materialKey(panel))||[]){
+    const figure=document.createElement('figure');
+    const image=document.createElement('img');
+    const caption=document.createElement('figcaption');
+    image.src=item.url;
+    image.alt=item.name;
+    image.loading='lazy';
+    caption.textContent=item.name;
+    figure.append(image,caption);
+    panel.append(figure);
+  }
+}
+function renderLocationMaterials(){
+  locationMaterials.querySelectorAll('.material-preview').forEach(renderMaterial);
+}
+document.querySelectorAll('.material-slot').forEach(slot=>{
+  const panel=slot.querySelector('.material-preview');
+  const input=slot.querySelector('input');
+  input.addEventListener('change',()=>{
+    const key=materialKey(panel);
+    const items=uploadedMaterials.get(key)||[];
+    for(const file of input.files){
+      if(file.type.startsWith('image/'))items.push({url:URL.createObjectURL(file),name:file.name});
+    }
+    uploadedMaterials.set(key,items);
+    input.value='';
+    renderMaterial(panel);
+  });
+});
+const transitWord='ARRIVING';
+const FLAP_STAGGER=.087;
+const FLAP_SECOND_PASS=1.02;
+const flapDurations=[.28,.30,.26,.29,.27,.31,.25,.28];
+const boardFlaps=[...document.querySelectorAll('.flap-row')].flatMap(row=>
+  [...row.querySelectorAll('.flap-tile')].map((tile,index)=>({
+    tile,upper:tile.querySelector('.flap-next'),lower:tile.querySelector('.flap-current'),
+    departing:tile.querySelector('.flap-outgoing'),arriving:tile.querySelector('.flap-incoming'),
+    delay:index*FLAP_STAGGER,
+    duration:flapDurations[index],
+    transfer:row.lang==='en'?transitWord[index]:'—',
+    sheetKey:'',
+    phase:-1
+  }))
+);
+let boardFront=-1;
+function flipHomeTitle(t){
+  const front=getSide(t,0);
+  const current=front?'hz':'sh',next=front?'sh':'hz';
+  for(const flap of boardFlaps){
+    const {tile,upper,lower,departing,arriving}=flap;
+    const elapsed=t%CYCLE-HOLD-flap.delay;
+    const step=elapsed>=FLAP_SECOND_PASS?1:0;
+    const phase=Math.pow(clamp((elapsed-step*FLAP_SECOND_PASS)/flap.duration),1.4);
+    const turned=phase>=.5;
+    const sheetKey=front+':'+step+':'+turned;
+    if(sheetKey!==flap.sheetKey){
+      flap.sheetKey=sheetKey;
+      const lowerInk=step===0?current:'neutral';
+      const upperInk=step===1?next:'neutral';
+      const from=step===0?tile.dataset[current]:flap.transfer;
+      const to=step===1?tile.dataset[next]:flap.transfer;
+      // The fixed faces change together at the hinge, while the moving leaf is edge-on.
+      for(const half of [upper,lower,departing,arriving]){
+        const showNext=half===arriving||(half!==departing&&turned);
+        half.dataset.ink=showNext?upperInk:lowerInk;
+        half.firstElementChild.textContent=showNext?to:from;
+      }
+    }
+    if(phase===flap.phase)continue;
+    flap.phase=phase;
+    departing.style.visibility=phase<.5?'visible':'hidden';
+    departing.style.transform=`rotateX(${-180*phase}deg)`;
+    arriving.style.visibility=phase<.5?'hidden':'visible';
+    arriving.style.transform=`rotateX(${180*(1-phase)}deg)`;
+  }
+  boardFront=front;
+}
+/* 12 首页与启动页共用同一渲染循环。 */
+const sky=document.getElementById('sky103').getContext('2d');
+const intro=document.querySelector('.arrival-intro');
+const introCover=intro.querySelector('.arrival-cover');
+const introPlane=intro.querySelector('.arrival-plane');
+const introSkip=intro.querySelector('.arrival-skip');
+const introField=document.getElementById('arrival-field').getContext('2d');
+const WAVE_TRAVEL=.72;
+const FLIP_TIME=.32;
+const SH_FLIP_START=.12;
+const HZ_FLIP_START=.73;
+const MARK_JOIN_START=1.38;
+const MARK_JOIN_FLIP=.36;
+const COVER_WAVE_START=MARK_JOIN_START+MARK_JOIN_FLIP+.65;
+const PLANE_WAVE_START=COVER_WAVE_START+WAVE_TRAVEL+FLIP_TIME;
+const INTRO_REVEAL=PLANE_WAVE_START+1.13;
+const INTRO_DURATION=INTRO_REVEAL+1.7;
+const INTRO_GREY='#939393';
+let start=performance.now();
+// The lettering advances even when its city is hidden or the entrance clock resets.
+const skyScrollStart=start;
+let arrivalStarted=0;
+let revealPrepared=false;
+
+// The reference matrix and flying silhouette both point from lower left to upper right.
+const FLIGHT_ANGLE=Math.PI/4;
+const DIAGONAL=Math.SQRT1_2;
+// # marks a green aircraft dot in the supplied 33 × 33 reference.
+const arrivalAircraftMask=[
+  '.................................',
+  '.................................',
+  '.................................',
+  '.................................',
+  '.................................',
+  '.........................###.....',
+  '........................####.....',
+  '.......................#####.....',
+  '....#####.............#####......',
+  '....##########......######.......',
+  '......###################........',
+  '.........###############.........',
+  '...........#############.........',
+  '.............##########..........',
+  '...............########..........',
+  '..............#########..........',
+  '.............##########..........',
+  '............###########..........',
+  '...........#######.####..........',
+  '...........######..#####.........',
+  '..........######....####.........',
+  '....###########.....####.........',
+  '....#########........###.........',
+  '......######.........###.........',
+  '........####..........###........',
+  '.........###..........###........',
+  '.........###..........###........',
+  '..........##...........##........',
+  '..........##...........##........',
+  '.................................',
+  '.................................',
+  '.................................',
+  '.................................'
+];
+// The two H matrices share the same coordinates at the end of the join.
+const arrivalMarkMasks={
+  // Approved A1: ten columns on the shared letter grid.
+  S:['...#####..','.########.','####...###','###....###','####......','.#####....','...####...','....#####.','......####','###....###','###...####','.########.','..#####...'],
+  H:['###.....###','###.....###','###.....###','###.....###','###.....###','###########','###########','###########','###.....###','###.....###','###.....###','###.....###','###.....###'],
+  Z:['.##########','.##########','.......###.','......###..','.....###...','....###....','...###.....','..###......','.###.......','###........','###........','###########','###########'],
+};
+const arrivalMark=[
+  {letter:'S',from:[-23,-15],to:[-19,-6],ink:PINK,time:SH_FLIP_START},
+  {letter:'H',from:[-10,-15],to:[-6,-6],ink:PINK,time:SH_FLIP_START},
+  {letter:'H',from:[0,1],to:[-6,-6],ink:GREEN,time:HZ_FLIP_START},
+  {letter:'Z',from:[13,1],to:[7,-6],ink:GREEN,time:HZ_FLIP_START},
+].map(glyph=>({
+  ...glyph,
+  dots:arrivalMarkMasks[glyph.letter].flatMap((row,y)=>
+    Array.from(row).flatMap((pixel,x)=>pixel==='#'?[[x,y]]:[])),
+}));
+
+const MATRIX_COUNT=arrivalAircraftMask.length;
+let arrivalGrid;
+
+function sizeArrivalGrid(width,height,dpr){
+  const step=Math.max(7,Math.min(width,height)/47);
+  const columns=Math.ceil(width/(2*step));
+  const rows=Math.ceil(height/(2*step));
+  const center=Math.floor(MATRIX_COUNT/2);
+  const maxDistance=Math.hypot(columns,rows);
+  const skipRight=Math.floor(width/(2*step)-.5)-1;
+  const skipBottom=Math.floor(height/(2*step)-.5)-1;
+  introSkip.style.setProperty('--skip-cell',step+'px');
+  introSkip.style.setProperty('--skip-left',width/2+(skipRight-3.5)*step+'px');
+  introSkip.style.setProperty('--skip-top',height/2+(skipBottom-1.5)*step+'px');
+  const dots=[];
+  for(let row=-rows;row<=rows;row++)for(let column=-columns;column<=columns;column++){
+    if(column>=skipRight-3&&column<=skipRight&&row>=skipBottom-1&&row<=skipBottom)continue;
+    const distance=Math.hypot(column,row);
+    dots.push({
+      x:width/2+column*step,
+      y:height/2+row*step,
+      spread:distance/maxDistance,
+      planeDelay:.40*distance/center,
+      aircraft:arrivalAircraftMask[row+center]?.[column+center]==='#',
+    });
+  }
+  introField.canvas.width=Math.round(width*dpr);
+  introField.canvas.height=Math.round(height*dpr);
+  introField.setTransform(dpr,0,0,dpr,0,0);
+  return {width,height,dpr,step,dots,radius:step*.37,waveRadius:maxDistance*step};
+}
+
+function fit(g,w,h){
+  const d=devicePixelRatio||1,r=g.canvas.getBoundingClientRect(),scale=Math.max(1,r.width*d/w);
+  const cw=Math.round(w*scale),ch=Math.round(h*scale);
+  if(g.canvas.width!==cw||g.canvas.height!==ch){g.canvas.width=cw;g.canvas.height=ch}
+  g.setTransform(cw/w,0,0,ch/h,0,0);
+}
+function arrivalDisc(x,y,radius,phase){
+  const thickness=Math.max(.04,Math.abs(Math.cos(Math.PI*phase)));
+  introField.beginPath();
+  introField.ellipse(x,y,radius,radius*thickness,-Math.PI/4,0,Math.PI*2);
+  introField.fill();
+}
+
+function drawArrivalMark(t,width,height,step,waveRadius){
+  if(t<SH_FLIP_START||t>=PLANE_WAVE_START)return;
+  const join=clamp((t-MARK_JOIN_START)/MARK_JOIN_FLIP);
+  const joined=join>=.5;
+  for(const {letter,from,to,ink,time,dots} of arrivalMark){
+    if(t<time)continue;
+    // Both wordmarks switch to their joined positions on the same edge-on frame.
+    const [left,top]=joined?to:from;
+    for(const [x,y] of dots){
+      const greenSide=x/10+y/12>=1;
+      if(joined&&letter==='H'&&(ink===GREEN?!greenSide:greenSide))continue;
+      const elapsed=t-time-(x+(letter==='H'?11:0)+y*.6)*.009;
+      if(elapsed<0)continue;
+      const flip=clamp(elapsed/.30);
+      const dx=(left+x)*step,dy=(top+y)*step;
+      const cover=(t-COVER_WAVE_START-WAVE_TRAVEL*Math.hypot(dx,dy)/waveRadius)/FLIP_TIME;
+      if(cover>=.5)continue;
+      introField.fillStyle=flip<.5?INTRO_GREY:ink;
+      arrivalDisc(width/2+dx,height/2+dy,step*.40,cover>0?cover:join||flip);
+    }
+  }
+}
+
+function drawArrival(t){
+  const width=intro.clientWidth,height=intro.clientHeight;
+  if(!width||!height)return;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  if(arrivalGrid?.width!==width||arrivalGrid.height!==height||arrivalGrid.dpr!==dpr){
+    arrivalGrid=sizeArrivalGrid(width,height,dpr);
+  }
+  const {dots,radius,step,waveRadius}=arrivalGrid;
+  introField.clearRect(0,0,width,height);
+  for(const {x,y,spread,planeDelay,aircraft} of dots){
+    const cover=(t-COVER_WAVE_START-WAVE_TRAVEL*spread)/FLIP_TIME;
+    if(cover<.5)continue;
+    const second=clamp((t-PLANE_WAVE_START-(aircraft?planeDelay:.48*spread))/FLIP_TIME);
+    introField.fillStyle=second>=.5?(aircraft?GREEN:PINK):INTRO_GREY;
+    arrivalDisc(x,y,radius,second||clamp(cover));
+  }
+  const markStep=Math.min(step,width/53);
+  drawArrivalMark(t,width,height,markStep,waveRadius);
+}
+function revealArrival(t){
+  const progress=clamp((t-INTRO_REVEAL)/(INTRO_DURATION-INTRO_REVEAL));
+  const travel=progress*progress*(3-2*progress);
+  const width=intro.clientWidth,height=intro.clientHeight;
+  const scale=introPlane.clientWidth/320;
+  const extent=(width+height)*DIAGONAL/2;
+  const reach=extent+135*scale;
+  const distance=(2*travel-1)*reach;
+  const x=width/2+distance*DIAGONAL;
+  const y=height/2-distance*DIAGONAL;
+
+  // Trace the trailing edge in airplane coordinates, then rotate the mask with it.
+  const span=extent/scale+340;
+  const rim=[[-span,-span],[span,-span],[span,34],[152,34],[20,-2],[-20,-2],[-152,34],[-span,34]];
+  const polygon=rim.map(([u,v])=>`${x+(u-v)*scale*DIAGONAL}px ${y+(u+v)*scale*DIAGONAL}px`);
+  introCover.style.clipPath=`polygon(${polygon.join(',')})`;
+  introPlane.style.visibility='visible';
+  introPlane.style.transform=`translate(${x}px,${y}px) rotate(${FLIGHT_ANGLE}rad) translate(-50%,-50%)`;
+}
+function closeArrival(focusHome=false){
+  if(!intro.open)return;
+  intro.close();
+  start=performance.now();
+  if(focusHome&&!home.hidden){
+    document.querySelector('.home-city-title').focus({preventScroll:true});
+  }
+}
+function startArrival(){
+  if((location.hash&&location.hash!=='#home')||reduced.matches||!intro.showModal)return;
+  if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
+  adaptiveCursor?.clear();
+  intro.showModal();
+  introCover.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  arrivalStarted=performance.now();
+  drawArrival(0);
+}
+introSkip.addEventListener('click',()=>closeArrival(true));
+intro.addEventListener('cancel',event=>{
+  event.preventDefault();
+  closeArrival(true);
+});
+addEventListener('hashchange',()=>closeArrival());
+reduced.addEventListener('change',()=>{if(reduced.matches)closeArrival()});
+function frame(now){
+  if(intro.open){
+    const t=Math.max(0,(now-arrivalStarted)/1000);
+    if(t<INTRO_DURATION){
+      if(t<INTRO_REVEAL)drawArrival(t);
+      else{
+        if(!revealPrepared){
+          window.scrollTo(0,0);
+          revealPrepared=true;
+        }
+        drawHome(0,now);
+        revealArrival(t);
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
+    closeArrival();
+  }
+  if(!home.hidden&&!ticketArrival)drawHome(reduced.matches?0:Math.max(0,(now-start)/1000),now);
+  requestAnimationFrame(frame);
+}
+function drawHome(t,now=performance.now()){
+  fit(sky,1200,390);
+  flipHomeTitle(t);
+  const scrollTime=reduced.matches?0:Math.max(0,(now-skyScrollStart)/1000);
+  drawSkyline(sky,t,scrollTime);
+}
+const adaptiveCursor=typeof AdaptiveCursor==='function'?new AdaptiveCursor({
+  colors:{magenta:PINK,lime:GREEN},
+  theme:()=>!cityPage.hidden&&cityPage.dataset.city==='HZ'?GREEN:PINK,
+  city:()=>!cityPage.hidden?cityPage.dataset.city:null,
+  map:()=>cityMap,reduced
+}):null;
+let printPointer=null;
+let printOrigin=null;
+let printFrame=0;
+let printTime=0;
+let printElapsed=0;
+let printActive=false;
+let printStrength=0;
+let printVelocity=0;
+let printNeedsLayout=false;
+
+function clearPrintOffset(){
+  cancelAnimationFrame(printFrame);
+  printFrame=printTime=printElapsed=printStrength=printVelocity=0;
+  printActive=printNeedsLayout=false;
+  printOrigin=null;
+  heading.removeAttribute('data-print-offset');
+}
+
+function queuePrintFrame(){
+  if(!printFrame)printFrame=requestAnimationFrame(tickPrintOffset);
+}
+
+function tickPrintOffset(now){
+  printFrame=0;
+  if(printNeedsLayout){
+    printNeedsLayout=false;
+    readPrintOrigin();
+  }
+  if(!printOrigin)return;
+
+  const goal=printActive?1:0;
+  const frameTime=1000/60;
+  printElapsed+=printTime?Math.min(50,now-printTime):frameTime;
+  printTime=now;
+  // The spring changes the strength only. The perspective centre tracks the pointer directly.
+  while(printElapsed>=frameTime){
+    printVelocity=(printVelocity+(goal-printStrength)*.022)*.85;
+    printStrength+=printVelocity;
+    printElapsed-=frameTime;
+  }
+  const settled=Math.abs(goal-printStrength)<.002&&Math.abs(printVelocity)<.001;
+  if(settled){
+    if(!printActive){clearPrintOffset();return}
+    printStrength=goal;
+    printVelocity=0;
+    printTime=printElapsed=0;
+  }
+
+  heading.style.setProperty('--print-strength',Math.max(-.08,Math.min(1.05,printStrength)));
+  heading.setAttribute('data-print-offset','');
+  if(!settled)queuePrintFrame();
+}
+
+function readPrintOrigin(){
+  printActive=false;
+  if(!printPointer)return;
+  const {clientX,clientY}=printPointer;
+  const {top,height:lineHeight}=cityTitle.getBoundingClientRect();
+  const pageWidth=document.documentElement.clientWidth;
+  const mapTop=cityOverview.querySelector('.mapstage').getBoundingClientRect().top;
+  const mapInset=Math.min(300,Math.max(140,pageWidth*.18));
+  const upperRange=Math.min(240,Math.max(100,lineHeight));
+  if(clientY<top-upperRange||clientY>mapTop+mapInset)return;
+
+  const glyphs=Array.from(cityTitle.querySelectorAll('.city-title-glyph'),glyph=>({
+    glyph,box:glyph.getBoundingClientRect(),
+  }));
+  // A shared scale keeps every letter the same height as the origin moves.
+  heading.style.setProperty('--print-spread',Math.min(.036,24/pageWidth));
+  for(const {glyph,box} of glyphs){
+    glyph.style.setProperty('--print-origin',`${clientX-box.left}px ${clientY-box.top}px`);
+  }
+  printOrigin=printPointer;
+  printActive=true;
+}
+
+function drawPrintOffset(){
+  printNeedsLayout=true;
+  queuePrintFrame();
+}
+
+document.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||reduced.matches||cityPage.hidden||cityOverview.hidden)return;
+  printPointer={clientX:event.clientX,clientY:event.clientY};
+  drawPrintOffset();
+});
+function releasePrintPointer(){
+  printPointer=null;
+  drawPrintOffset();
+}
+document.documentElement.addEventListener('pointerleave',releasePrintPointer);
+document.addEventListener('pointercancel',releasePrintPointer);
+window.addEventListener('scroll',()=>{
+  if(printPointer&&!cityPage.hidden&&!cityOverview.hidden)drawPrintOffset();
+},{passive:true});
+for(const event of ['blur','hashchange'])window.addEventListener(event,()=>{
+  printPointer=null;
+  clearPrintOffset();
+});
+reduced.addEventListener('change',()=>{
+  printPointer=null;
+  clearPrintOffset();
+});
+const dailyContent=new DailyContent(document.getElementById('dailyDayContent'),addDailyPhotos);
+const dailyButtonGroup=placeHero.querySelector('.daily-hero-controls');
+const dailyImageLoads=new Map();
+const dailyHero=new DailyTrivisionHero({
+  hero:placeHero,stage:placeHero.querySelector('.trivision-stage'),reduced,
+  buttons:{
+    group:dailyButtonGroup,prev:dailyButtonGroup.querySelector('[data-day-prev]'),
+    next:dailyButtonGroup.querySelector('[data-day-next]'),counter:dailyButtonGroup.querySelector('[data-day-counter]')
+  },
+  preload(face){
+    const photo=sitePhoto(cityPage.dataset.city,face.index);
+    const url=photo?.heroUrl||photo?.coverUrl||photo?.url;
+    if(!url)return Promise.resolve();
+    if(!dailyImageLoads.has(url)){
+      const image=new Image();
+      image.src=url;
+      dailyImageLoads.set(url,image.decode().catch(()=>{}));
+    }
+    return dailyImageLoads.get(url);
+  },
+  prepare(face,width,height,liveFrame){
+    const sheet=document.createElement('div');
+    sheet.className='place-media place-hero trivision-sheet trivision-probe';
+    sheet.style.setProperty('--trivision-width',width+'px');
+    sheet.style.setProperty('--trivision-height',height+'px');
+    sheet.innerHTML='<span class="place-placeholder" hidden></span><img alt="" hidden><div class="place-marquee" hidden></div>';
+    sheet.setAttribute('aria-hidden','true');
+    placeHero.append(sheet);
+    applyPlaceCover(sheet,cityPage.dataset.city,face.index,face.record);
+    // Use the full artwork box for every slice, including any scale or bleed on the live hero.
+    const reference=liveFrame||sheet;
+    const artwork=reference.querySelector(':scope > img');
+    const frameBox=reference.getBoundingClientRect();
+    const imageBox=artwork.getBoundingClientRect();
+    const style=getComputedStyle(artwork);
+    const scaleX=width/frameBox.width,scaleY=height/frameBox.height;
+    const image=sheet.querySelector('img');
+    Object.assign(image.style,{
+      inset:'auto',
+      left:(imageBox.left-frameBox.left)*scaleX+'px',
+      top:(imageBox.top-frameBox.top)*scaleY+'px',
+      width:imageBox.width*scaleX+'px',
+      height:imageBox.height*scaleY+'px',
+      transform:'none',
+      objectFit:style.objectFit,
+      objectPosition:style.objectPosition
+    });
+    return sheet;
+  },
+  show(face,rows){
+    applyPlaceCover(placeHero,cityPage.dataset.city,face.index,face.record);
+    placeTitle.textContent=face.record.name;
+    document.getElementById('placeDate').textContent=face.record.district+' / 2026.'+face.record.date;
+    if(rows)rows.forEach((row,i)=>{
+      const track=placeMarquee.children[i]?.firstElementChild;
+      if(!track||!row.duration)return;
+      track.style.setProperty('--marquee-duration',row.duration/1000+'s');
+      const animation=track.getAnimations()[0];
+      if(animation)animation.currentTime=row.time;
+    });
+  }
+});
+route();
+startArrival();
+requestAnimationFrame(frame);
+</script></body></html>
