@@ -2208,7 +2208,6 @@ function closeArrival(focusHome=false){
 }
 function startArrival(){
   if((location.hash&&location.hash!=='#home')||reduced.matches||!intro.showModal)return;
-  if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
   adaptiveCursor?.clear();
   intro.showModal();
   introCover.focus({preventScroll:true});
