@@ -53,18 +53,11 @@
 .daily-photo-group h3,.daily-work-item label {margin:0;font-size:clamp(17px,2vw,24px);color:#e5e5e5;font-weight:700}
 .daily-photo-group:only-child {max-width:560px;width:100%}
 .daily-photo-stack {
-  display:grid;place-items:center;position:relative;aspect-ratio:1;margin-top:12px;
-  isolation:isolate;touch-action:pan-y;container-type:inline-size;
+  display:grid;place-items:center;position:relative;aspect-ratio:4/5;margin-top:12px;
+  isolation:isolate;touch-action:pan-y;
 }
 .daily-photo-stack[data-cursor-action="photo"] {cursor:pointer}
-.daily-photo-stack .stackcard {inset:auto;width:92%;height:calc(92% - var(--rear-depth,0px));margin-bottom:var(--rear-depth,0px);border:0;background:transparent;text-align:center}
-.daily-photo-stack .photo-rear-edges {
-  --front-height:min(calc(92cqw - var(--rear-depth)),calc(92cqw / var(--front-photo-ratio,1)));
-  position:absolute;top:calc((100% + var(--front-height) - var(--rear-depth))/2 - 2px);
-  width:min(47%,calc(var(--front-height) * var(--front-photo-ratio,1) * .75));
-  height:var(--rear-depth);display:grid;grid-auto-rows:minmax(0,1fr);pointer-events:none;
-}
-.daily-photo-stack .photo-rear-edges span {background:#777;border-radius:20px;transform:scaleY(.5)}
+.daily-photo-stack .stackcard {inset:auto;width:94%;height:94%;border:0;background:transparent;text-align:center}
 .daily-photo-stack:focus-visible {outline:2px solid var(--primary);outline-offset:3px}
 .daily-photo-controls[hidden] {display:none}
 .daily-photo-controls button {min-width:44px;min-height:44px}

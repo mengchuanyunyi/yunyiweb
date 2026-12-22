@@ -11,18 +11,6 @@ function paintPhotoStack(stack,photos,index,{lazy=false}={}){
   stack.replaceChildren();
   if(photos.length>1)stack.dataset.cursorAction='photo';
   else delete stack.dataset.cursorAction;
-  const isDailyStack=stack.classList.contains('daily-photo-stack');
-  if(isDailyStack){
-    stack.style.removeProperty('--front-photo-ratio');
-    const rearCount=Math.max(0,photos.length-3);
-    stack.style.setProperty('--rear-depth',Math.min(28,rearCount*2)+'px');
-    if(rearCount){
-      const edges=researchElement('div',null,'photo-rear-edges');
-      edges.setAttribute('aria-hidden','true');
-      for(let i=0;i<rearCount;i++)edges.append(document.createElement('span'));
-      stack.append(edges);
-    }
-  }
   for(let layer=Math.min(2,photos.length-1);layer>=0;layer--){
     const photoIndex=(index+layer)%photos.length;
     const photo=photos[photoIndex];
@@ -35,7 +23,6 @@ function paintPhotoStack(stack,photos,index,{lazy=false}={}){
       const ratio=img.naturalWidth/img.naturalHeight;
       img.style.setProperty('--photo-ratio',ratio);
       img.setAttribute('data-photo-sized','');
-      if(isDailyStack&&!layer&&card.parentElement===stack)stack.style.setProperty('--front-photo-ratio',ratio);
     };
     img.addEventListener('load',sizePhoto,{once:true});
     img.src=photo.url;
