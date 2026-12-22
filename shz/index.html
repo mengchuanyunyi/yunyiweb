@@ -417,6 +417,8 @@ main>header>nav a {display:flex;align-items:center;min-height:30px}
 }
 .arrival-intro {position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:transparent;color:#999;overflow:hidden}
 .arrival-intro::backdrop {background:transparent}
+.arrival-intro:not([open]) {display:none}
+.arrival-intro[open] {z-index:10002}
 .arrival-cover {position:absolute;inset:0;display:grid;place-items:center;background:#000}
 .arrival-cover:focus {outline:none}
 .arrival-plane {
@@ -2034,6 +2036,7 @@ let start=performance.now();
 const skyScrollStart=start;
 let arrivalStarted=0;
 let revealPrepared=false;
+let arrivalStill=false;
 
 // The reference matrix and flying silhouette both point from lower left to upper right.
 const FLIGHT_ANGLE=Math.PI/4;
@@ -2199,21 +2202,24 @@ function revealArrival(t){
   introPlane.style.transform=`translate(${x}px,${y}px) rotate(${FLIGHT_ANGLE}rad) translate(-50%,-50%)`;
 }
 function closeArrival(focusHome=false){
-  if(!intro.open)return;
-  intro.close();
+  if(!intro.hasAttribute('open'))return;
+  if(typeof intro.close==='function')intro.close();
+  else intro.removeAttribute('open');
   start=performance.now();
   if(focusHome&&!home.hidden){
     document.querySelector('.home-city-title').focus({preventScroll:true});
   }
 }
 function startArrival(){
-  if((location.hash&&location.hash!=='#home')||reduced.matches||!intro.showModal)return;
+  if(location.hash&&location.hash!=='#home')return;
   adaptiveCursor?.clear();
-  intro.showModal();
+  if(typeof intro.showModal==='function')intro.showModal();
+  else intro.setAttribute('open','');
+  arrivalStill=reduced.matches;
   introCover.focus({preventScroll:true});
   window.scrollTo(0,0);
   arrivalStarted=performance.now();
-  drawArrival(0);
+  drawArrival(arrivalStill?MARK_JOIN_START+MARK_JOIN_FLIP:0);
 }
 introSkip.addEventListener('click',()=>closeArrival(true));
 intro.addEventListener('cancel',event=>{
@@ -2223,9 +2229,14 @@ intro.addEventListener('cancel',event=>{
 addEventListener('hashchange',()=>closeArrival());
 reduced.addEventListener('change',()=>{if(reduced.matches)closeArrival()});
 function frame(now){
-  if(intro.open){
+  if(intro.hasAttribute('open')){
     const t=Math.max(0,(now-arrivalStarted)/1000);
-    if(t<INTRO_DURATION){
+    if(arrivalStill&&t<.9){
+      drawArrival(MARK_JOIN_START+MARK_JOIN_FLIP);
+      requestAnimationFrame(frame);
+      return;
+    }
+    if(!arrivalStill&&t<INTRO_DURATION){
       if(t<INTRO_REVEAL)drawArrival(t);
       else{
         if(!revealPrepared){
