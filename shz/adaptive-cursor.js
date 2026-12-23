@@ -91,6 +91,7 @@ class AdaptiveCursor {
   }
 
   clear(){
+    if(!this.node)return;
     this.point=null;
     this.drag=null;
     this.pressed=this.selecting=false;
