@@ -729,7 +729,7 @@ main > header nav a:hover {color:#fff}
 </section></section></main><dialog id="productionPreview" class="production-preview" tabindex="-1" aria-labelledby="productionPreviewTitle">
   <div class="production-preview-head"><h2 id="productionPreviewTitle"></h2><form method="dialog"><button type="submit" class="production-preview-close" aria-label="关闭大图"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
   <img alt="" width="960" height="590">
-</dialog><script src="field-study-map.js?20261129-hangzhou-refine2"></script><script src="map-boundaries.js?20261128-sjtu-xuhui"></script><script src="adaptive-cursor.js?v=preview-layer"></script><script src="research-data.js?v=production-boards"></script><script src="field-photo-archive.js?v=20261130-dedupe"></script><script src="place-research.js?v=portrait-stack"></script><script src="daily-studies.js?v=dated-daily-notes"></script><script src="daily-trivision.js?v=4500ms"></script><script src="daily-content.js?v=preview-close"></script><script>
+</dialog><script src="field-study-map.js?20261129-hangzhou-refine2"></script><script src="map-boundaries.js?20261128-sjtu-xuhui"></script><script src="adaptive-cursor.js?v=touch-safe"></script><script src="research-data.js?v=production-boards"></script><script src="field-photo-archive.js?v=20261130-dedupe"></script><script src="place-research.js?v=portrait-stack"></script><script src="daily-studies.js?v=dated-daily-notes"></script><script src="daily-trivision.js?v=4500ms"></script><script src="daily-content.js?v=preview-close"></script><script>
 'use strict';
 /* 02 固定画布、颜色、时钟 */
 const W=1200,H=390,GROUND=275,PINK='#E72C81',GREEN='#B9E83C',BLACK='#000000',DOT_STEP=7,HOLD=4.9,CYCLE=HOLD+2,WAVE=1.65,FLIP=.19;
@@ -2036,7 +2036,7 @@ let start=performance.now();
 const skyScrollStart=start;
 let arrivalStarted=0;
 let revealPrepared=false;
-let arrivalStill=false;
+let arrivalReduced=false;
 
 // The reference matrix and flying silhouette both point from lower left to upper right.
 const FLIGHT_ANGLE=Math.PI/4;
@@ -2215,11 +2215,11 @@ function startArrival(){
   adaptiveCursor?.clear();
   if(typeof intro.showModal==='function')intro.showModal();
   else intro.setAttribute('open','');
-  arrivalStill=reduced.matches;
+  arrivalReduced=reduced.matches;
   introCover.focus({preventScroll:true});
   window.scrollTo(0,0);
   arrivalStarted=performance.now();
-  drawArrival(arrivalStill?MARK_JOIN_START+MARK_JOIN_FLIP:0);
+  drawArrival(arrivalReduced?MARK_JOIN_START+MARK_JOIN_FLIP:0);
 }
 introSkip.addEventListener('click',()=>closeArrival(true));
 intro.addEventListener('cancel',event=>{
@@ -2227,16 +2227,24 @@ intro.addEventListener('cancel',event=>{
   closeArrival(true);
 });
 addEventListener('hashchange',()=>closeArrival());
-reduced.addEventListener('change',()=>{if(reduced.matches)closeArrival()});
+reduced.addEventListener('change',()=>{
+  if(reduced.matches&&intro.hasAttribute('open')){
+    arrivalReduced=true;
+    arrivalStarted=performance.now();
+    introCover.style.removeProperty('clip-path');
+    introPlane.style.removeProperty('visibility');
+  }
+});
 function frame(now){
   if(intro.hasAttribute('open')){
     const t=Math.max(0,(now-arrivalStarted)/1000);
-    if(arrivalStill&&t<.9){
-      drawArrival(MARK_JOIN_START+MARK_JOIN_FLIP);
+    if(arrivalReduced&&t<1.65){
+      // Briefly present both opening images without the full-screen flight.
+      drawArrival(t<.8?MARK_JOIN_START+MARK_JOIN_FLIP:INTRO_REVEAL);
       requestAnimationFrame(frame);
       return;
     }
-    if(!arrivalStill&&t<INTRO_DURATION){
+    if(!arrivalReduced&&t<INTRO_DURATION){
       if(t<INTRO_REVEAL)drawArrival(t);
       else{
         if(!revealPrepared){
@@ -2251,7 +2259,11 @@ function frame(now){
     }
     closeArrival();
   }
-  if(!home.hidden&&!ticketArrival)drawHome(reduced.matches?0:Math.max(0,(now-start)/1000),now);
+  if(!home.hidden&&!ticketArrival){
+    const elapsed=Math.max(0,(now-start)/1000);
+    const cityTime=reduced.matches?Math.floor(elapsed/CYCLE)*CYCLE:elapsed;
+    drawHome(cityTime,now);
+  }
   requestAnimationFrame(frame);
 }
 function drawHome(t,now=performance.now()){
